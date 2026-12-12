@@ -1,36 +1,29 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Loyo
 
-## Getting Started
+Les loyers de ton agence, sous contrôle.
 
-First, run the development server:
+Pour les agences qui gèrent 30 à 200 logements, Loyo montre chaque matin qui n'a pas payé, relance en un clic sur WhatsApp et envoie le rapport au propriétaire. Cahier des charges : [docs/cahier-des-charges.md](docs/cahier-des-charges.md).
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Démarrer
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. `npm install`
+2. Copie `.env.example` en `.env.local` et renseigne l'adresse du projet Supabase et sa clé publique (publishable).
+3. `npm run dev` puis ouvre http://localhost:3000
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Vérifier
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`npm run verifier` : lint, types et build. Doit passer avant chaque commit.
 
-## Learn More
+`node scripts/contraste.mjs` : contraste AA de chaque paire de couleurs.
 
-To learn more about Next.js, take a look at the following resources:
+## Base de données
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Les migrations sont dans `supabase/migrations/` (ne jamais modifier une migration déjà appliquée : créer la suivante). Le test d'isolation entre agences est dans `supabase/tests/isolation.sql` : il s'annule tout seul à la fin.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Organisation
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `src/app/(site)` : site public (accueil, tarifs, pages légales)
+- `src/app/(auth)` : inscription et connexion
+- `src/app/tableau-de-bord` : l'espace agence (Ce mois-ci, Biens, Locataires, Propriétaires)
+- `src/app/rapport/[jeton]` : le rapport public du propriétaire
+- `src/proxy.ts` : session et protection de l'espace agence

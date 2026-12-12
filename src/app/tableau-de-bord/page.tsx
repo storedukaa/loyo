@@ -1,0 +1,257 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { BoutonConfirmer } from "@/components/actions-client";
+import { FormulaireEncaisser } from "@/components/formulaire-encaisser";
+import { IconeWhatsApp } from "@/components/icones";
+import { SelecteurMois } from "@/components/selecteur-mois";
+import { BadgeStatut, Carte, EnTetePage, EtatVide, LienBouton, Message, styleBouton } from "@/components/ui";
+import { exigerUtilisateur, lireProfil } from "@/lib/auth";
+import { aujourdhui, cleMois, formaterDate, formaterMois, formaterMontant, formaterTelephone, lireMois } from "@/lib/format";
+import { estStatut, libellesStatut, ordreStatut, type Statut } from "@/lib/statuts";
+import { lienWhatsApp, messageRelance } from "@/lib/whatsapp";
+import { chargerExempleKaya } from "./actions";
+
+export const metadata: Metadata = { title: "Ce mois-ci" };
+
+const FILTRES = [
+  { cle: "tout", libelle: "Tout" },
+  { cle: "en_retard", libelle: "En retard" },
+  { cle: "partielle", libelle: "Partiel" },
+  { cle: "payee", libelle: "Payé" },
+  { cle: "a_venir", libelle: "À venir" },
+] as const;
+
+export default async function PageCeMois({ searchParams }: PageProps<"/tableau-de-bord">) {
+  const { supabase } = await exigerUtilisateur();
+  const { nomAgence } = await lireProfil();
+  const sp = await searchParams;
+  const mois = lireMois(sp.mois);
+  const filtre = FILTRES.find((f) => f.cle === sp.filtre)?.cle ?? "tout";
+
+  // Crée les échéances du mois affiché (sans doublon).
+  const generation = await supabase.rpc("generer_echeances", { p_mois: mois });
+
+  const [{ data: lignes, error }, { count: nbBiens }] = await Promise.all([
+    supabase
+      .from("vue_echeances")
+      .select(
+        "id, montant_du, total_paye, reste_du, statut, date_limite, bien_id, bien_nom, bien_quartier, locataire_nom, locataire_telephone",
+      )
+      .eq("mois", mois),
+    supabase.from("biens").select("id", { count: "exact", head: true }),
+  ]);
+
+  if (!nbBiens) {
+    return (
+      <>
+        <EnTetePage titre="Ce mois-ci" description={`Bienvenue chez ${nomAgence}.`} />
+        <EtatVide
+          titre="Ton tableau des loyers est vide"
+          texte="Ajoute ton premier bien pour suivre ses loyers, ou charge l'exemple de Kaya Immo (8 biens, 7 locataires, des loyers payés, partiels et en retard) pour voir Loyo en action. Tu pourras tout supprimer ensuite."
+          actions={
+            <>
+              <LienBouton href="/tableau-de-bord/biens/nouveau">Ajouter mon premier bien</LienBouton>
+              <BoutonConfirmer action={chargerExempleKaya} variante="secondaire">
+                Charger l&apos;exemple Kaya Immo
+              </BoutonConfirmer>
+            </>
+          }
+        />
+      </>
+    );
+  }
+
+  const echeances = (lignes ?? [])
+    .filter((l) => l.id && estStatut(l.statut))
+    .map((l) => ({ ...l, id: l.id!, statut: l.statut as Statut, montant_du: l.montant_du ?? 0, reste_du: l.reste_du ?? 0, total_paye: l.total_paye ?? 0 }))
+    .sort(
+      (a, b) =>
+        ordreStatut[a.statut] - ordreStatut[b.statut] ||
+        (a.date_limite ?? "").localeCompare(b.date_limite ?? "") ||
+        (a.locataire_nom ?? "").localeCompare(b.locataire_nom ?? ""),
+    );
+
+  const attendu = echeances.reduce((s, e) => s + e.montant_du, 0);
+  const encaisse = echeances.reduce((s, e) => s + Math.min(e.total_paye, e.montant_du), 0);
+  const retards = echeances.filter((e) => e.statut === "en_retard");
+  const montantRetard = retards.reduce((s, e) => s + e.reste_du, 0);
+  const taux = attendu > 0 ? Math.round((encaisse / attendu) * 100) : 0;
+  const compte = (c: string) => (c === "tout" ? echeances.length : echeances.filter((e) => e.statut === c).length);
+  const visibles = filtre === "tout" ? echeances : echeances.filter((e) => e.statut === filtre);
+  const jour = aujourdhui();
+
+  return (
+    <>
+      <EnTetePage
+        titre="Ce mois-ci"
+        description={`Les loyers de ${formaterMois(mois)}, les retards en premier.`}
+        actions={<SelecteurMois mois={mois} base="/tableau-de-bord" />}
+      />
+
+      {error || generation.error ? (
+        <div className="mb-4">
+          <Message type="erreur">Une partie des données n&apos;a pas pu être chargée. Recharge la page.</Message>
+        </div>
+      ) : null}
+
+      <dl className="mb-6 grid grid-cols-2 overflow-hidden rounded-xl border border-bordure bg-surface lg:grid-cols-4">
+        <Chiffre libelle="Attendu" valeur={formaterMontant(attendu)} detail={`${echeances.length} loyer${echeances.length > 1 ? "s" : ""}`} />
+        <Chiffre libelle="Encaissé" valeur={formaterMontant(encaisse)} detail={`Reste ${formaterMontant(attendu - encaisse)}`} />
+        <Chiffre
+          libelle="En retard"
+          valeur={formaterMontant(montantRetard)}
+          detail={`${retards.length} locataire${retards.length > 1 ? "s" : ""}`}
+          ton={retards.length ? "danger" : undefined}
+        />
+        <Chiffre libelle="Taux d'encaissement" valeur={`${taux} %`} detail={`${formaterMontant(encaisse)} sur ${formaterMontant(attendu)}`}>
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
+            <div className="h-full bg-accent" style={{ width: `${Math.min(taux, 100)}%` }} />
+          </div>
+        </Chiffre>
+      </dl>
+
+      <nav aria-label="Filtrer par statut" className="-mx-4 mb-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+        <ul className="flex gap-2">
+          {FILTRES.map((f) => {
+            const actif = filtre === f.cle;
+            return (
+              <li key={f.cle}>
+                <Link
+                  href={`/tableau-de-bord?mois=${cleMois(mois)}${f.cle === "tout" ? "" : `&filtre=${f.cle}`}`}
+                  aria-current={actif ? "page" : undefined}
+                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-sm whitespace-nowrap ${
+                    actif
+                      ? "border-accent bg-accent text-sur-accent"
+                      : "border-bordure-forte bg-surface text-texte hover:bg-surface-2"
+                  }`}
+                >
+                  {f.libelle}
+                  <span className={`chiffres ${actif ? "" : "text-texte-doux"}`}>{compte(f.cle)}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      {echeances.length === 0 ? (
+        <EtatVide
+          titre={`Aucun loyer pour ${formaterMois(mois)}`}
+          texte="Aucun bail n'était en cours ce mois-là. Mets un bien en location pour voir ses loyers ici."
+          actions={<LienBouton href="/tableau-de-bord/biens" variante="secondaire">Voir mes biens</LienBouton>}
+        />
+      ) : visibles.length === 0 ? (
+        <Carte className="px-6 py-10 text-center text-sm text-texte-doux">
+          Aucun loyer « {libellesStatut[filtre as Statut]} » ce mois-ci.
+        </Carte>
+      ) : (
+        <Carte className="overflow-hidden">
+          <div className="hidden grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] gap-4 border-b border-bordure bg-surface-2 px-4 py-2.5 text-xs font-medium text-texte-doux md:grid">
+            <span>Locataire et bien</span>
+            <span className="text-right">Dû</span>
+            <span className="text-right">Reste</span>
+            <span className="w-28">Statut</span>
+          </div>
+          <ul className="divide-y divide-bordure">
+            {visibles.map((e) => {
+              const nonPaye = e.statut !== "payee";
+              const lien = lienWhatsApp(
+                e.locataire_telephone,
+                messageRelance({
+                  locataire: e.locataire_nom ?? "",
+                  mois,
+                  montant: e.reste_du,
+                  bien: e.bien_nom ?? "",
+                  agence: nomAgence,
+                }),
+              );
+              return (
+                <li key={e.id} className="px-4 py-4">
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] md:items-center">
+                    <div className="min-w-0">
+                      <p className="truncate font-medium">{e.locataire_nom}</p>
+                      <p className="truncate text-sm text-texte-doux">
+                        <Link href={`/tableau-de-bord/biens/${e.bien_id}`} className="hover:underline">
+                          {e.bien_nom}
+                        </Link>
+                        {" · "}
+                        {e.bien_quartier}
+                        {" · "}
+                        <span className={e.statut === "en_retard" ? "text-danger" : undefined}>
+                          {e.statut === "payee" ? "réglé" : `avant le ${formaterDate(e.date_limite ?? jour)}`}
+                        </span>
+                      </p>
+                    </div>
+                    <p className="chiffres text-right text-sm md:text-base">
+                      <span className="text-texte-doux md:hidden">Dû </span>
+                      {formaterMontant(e.montant_du)}
+                    </p>
+                    <div className="md:hidden">
+                      <BadgeStatut statut={e.statut} />
+                    </div>
+                    <p className="chiffres text-right text-sm font-medium md:text-base">
+                      <span className="font-normal text-texte-doux md:hidden">Reste </span>
+                      {formaterMontant(e.reste_du)}
+                    </p>
+                    <div className="hidden w-28 md:block">
+                      <BadgeStatut statut={e.statut} />
+                    </div>
+                  </div>
+
+                  {nonPaye ? (
+                    <div className="mt-3 flex flex-wrap items-start gap-2">
+                      <details className="group open:order-last open:basis-full">
+                        <summary className="list-none [&::-webkit-details-marker]:hidden">
+                          <span className={`${styleBouton.secondaire} cursor-pointer group-open:bg-surface-2`}>
+                            Encaisser
+                          </span>
+                        </summary>
+                        <div className="mt-3 rounded-lg border border-bordure bg-fond p-4">
+                          <FormulaireEncaisser echeanceId={e.id} reste={e.reste_du} aujourdhui={jour} />
+                        </div>
+                      </details>
+                      <a
+                        href={lien}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={styleBouton.secondaire}
+                        aria-label={`Relancer ${e.locataire_nom} sur WhatsApp (${formaterTelephone(e.locataire_telephone)})`}
+                      >
+                        <IconeWhatsApp /> Relancer
+                      </a>
+                    </div>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        </Carte>
+      )}
+    </>
+  );
+}
+
+function Chiffre({
+  libelle,
+  valeur,
+  detail,
+  ton,
+  children,
+}: {
+  libelle: string;
+  valeur: string;
+  detail: string;
+  ton?: "danger";
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className="border-bordure p-4 [&:nth-child(-n+2)]:border-b odd:border-r lg:border-r lg:[&:nth-child(-n+2)]:border-b-0 lg:last:border-r-0">
+      <dt className="text-xs font-medium text-texte-doux">{libelle}</dt>
+      <dd className={`chiffres mt-1 text-lg font-semibold tracking-tight sm:text-xl ${ton === "danger" ? "text-danger" : ""}`}>
+        {valeur}
+      </dd>
+      <dd className="chiffres mt-0.5 text-xs text-texte-doux">{detail}</dd>
+      {children}
+    </div>
+  );
+}

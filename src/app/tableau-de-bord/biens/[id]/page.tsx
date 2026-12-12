@@ -1,0 +1,166 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { BoutonConfirmer } from "@/components/actions-client";
+import { BadgeStatut, Carte, EnTetePage, LienBouton } from "@/components/ui";
+import { exigerUtilisateur } from "@/lib/auth";
+import { formaterDate, formaterMois, formaterMontant, formaterTelephone } from "@/lib/format";
+import { estStatut, typesBien, type TypeBien } from "@/lib/statuts";
+import { estUuid } from "@/lib/validation";
+import { supprimerBien, terminerBail } from "../../actions";
+
+export const metadata: Metadata = { title: "Fiche du bien" };
+
+export default async function PageBien({ params }: PageProps<"/tableau-de-bord/biens/[id]">) {
+  const { id } = await params;
+  if (!estUuid(id)) notFound();
+  const { supabase } = await exigerUtilisateur();
+  const [{ data: bien }, { data: historique }] = await Promise.all([
+    supabase
+      .from("biens")
+      .select(
+        "id, nom, type, quartier, ville, adresse, proprietaires(id, nom_complet, telephone, pays), baux(id, loyer_mensuel, jour_echeance, debut, fin, locataires(nom_complet, telephone))",
+      )
+      .eq("id", id)
+      .maybeSingle(),
+    supabase
+      .from("vue_echeances")
+      .select("id, mois, montant_du, total_paye, reste_du, statut, locataire_nom")
+      .eq("bien_id", id)
+      .order("mois", { ascending: false })
+      .limit(24),
+  ]);
+  if (!bien) notFound();
+
+  const bail = bien.baux.find((b) => b.fin === null);
+  const anciens = bien.baux.filter((b) => b.fin !== null).sort((a, b) => (b.fin ?? "").localeCompare(a.fin ?? ""));
+  const terminer = terminerBail.bind(null, bail?.id ?? "");
+  const supprimer = supprimerBien.bind(null, bien.id);
+
+  return (
+    <>
+      <p className="mb-2 text-sm">
+        <Link href="/tableau-de-bord/biens" className="text-texte-doux hover:text-texte hover:underline">
+          ← Biens
+        </Link>
+      </p>
+      <EnTetePage
+        titre={bien.nom}
+        description={`${typesBien[bien.type as TypeBien] ?? bien.type} · ${bien.quartier}, ${bien.ville}${bien.adresse ? ` · ${bien.adresse}` : ""}`}
+        actions={
+          <LienBouton href={`/tableau-de-bord/biens/${bien.id}/modifier`} variante="secondaire">
+            Modifier
+          </LienBouton>
+        }
+      />
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Carte className="p-4 sm:p-5">
+          <h2 className="text-sm font-medium text-texte-doux">Bail en cours</h2>
+          {bail ? (
+            <>
+              <p className="mt-2 text-lg font-semibold">{bail.locataires?.nom_complet}</p>
+              <p className="text-sm text-texte-doux">{formaterTelephone(bail.locataires?.telephone)}</p>
+              <dl className="mt-4 grid grid-cols-3 gap-3 text-sm">
+                <div>
+                  <dt className="text-texte-doux">Loyer</dt>
+                  <dd className="chiffres font-medium">{formaterMontant(bail.loyer_mensuel)}</dd>
+                </div>
+                <div>
+                  <dt className="text-texte-doux">Échéance</dt>
+                  <dd className="font-medium">le {bail.jour_echeance} du mois</dd>
+                </div>
+                <div>
+                  <dt className="text-texte-doux">Depuis</dt>
+                  <dd className="font-medium">{formaterDate(bail.debut, true)}</dd>
+                </div>
+              </dl>
+              <div className="mt-4">
+                <BoutonConfirmer
+                  action={terminer}
+                  question={`Terminer le bail de ${bail.locataires?.nom_complet} aujourd'hui ? Les échéances passées restent dans l'historique.`}
+                  variante="secondaire"
+                >
+                  Terminer le bail
+                </BoutonConfirmer>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="mt-2 text-sm text-texte-doux">Ce bien est libre.</p>
+              <LienBouton href={`/tableau-de-bord/biens/${bien.id}/louer`} className="mt-4">
+                Mettre en location
+              </LienBouton>
+            </>
+          )}
+        </Carte>
+
+        <Carte className="p-4 sm:p-5">
+          <h2 className="text-sm font-medium text-texte-doux">Propriétaire</h2>
+          <p className="mt-2 text-lg font-semibold">{bien.proprietaires?.nom_complet}</p>
+          <p className="text-sm text-texte-doux">
+            {bien.proprietaires?.pays}
+            {bien.proprietaires?.telephone ? ` · ${formaterTelephone(bien.proprietaires.telephone)}` : ""}
+          </p>
+          <LienBouton href="/tableau-de-bord/proprietaires" variante="secondaire" className="mt-4">
+            Partager son rapport
+          </LienBouton>
+        </Carte>
+      </div>
+
+      <h2 className="mt-8 mb-3 text-base font-semibold">Historique des échéances</h2>
+      {historique && historique.length ? (
+        <Carte className="overflow-hidden">
+          <ul className="divide-y divide-bordure">
+            {historique.map((h) => (
+              <li key={h.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_7rem]">
+                <div className="min-w-0">
+                  <p className="font-medium capitalize">{formaterMois(h.mois ?? "")}</p>
+                  <p className="truncate text-sm text-texte-doux">{h.locataire_nom}</p>
+                </div>
+                <div className="sm:order-last">{estStatut(h.statut) ? <BadgeStatut statut={h.statut} /> : null}</div>
+                <p className="chiffres text-sm">
+                  <span className="text-texte-doux">Dû </span>
+                  {formaterMontant(h.montant_du)}
+                </p>
+                <p className="chiffres text-right text-sm sm:text-left">
+                  <span className="text-texte-doux">Payé </span>
+                  {formaterMontant(h.total_paye)}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </Carte>
+      ) : (
+        <Carte className="px-4 py-6 text-sm text-texte-doux">Aucune échéance pour ce bien.</Carte>
+      )}
+
+      {anciens.length ? (
+        <>
+          <h2 className="mt-8 mb-3 text-base font-semibold">Baux terminés</h2>
+          <Carte className="divide-y divide-bordure">
+            {anciens.map((b) => (
+              <p key={b.id} className="px-4 py-3 text-sm">
+                <span className="font-medium">{b.locataires?.nom_complet}</span>
+                <span className="text-texte-doux">
+                  {" "}
+                  · du {formaterDate(b.debut, true)} au {formaterDate(b.fin ?? "", true)} ·{" "}
+                </span>
+                <span className="chiffres">{formaterMontant(b.loyer_mensuel)}</span>
+              </p>
+            ))}
+          </Carte>
+        </>
+      ) : null}
+
+      <div className="mt-10 border-t border-bordure pt-6">
+        <BoutonConfirmer
+          action={supprimer}
+          question={`Supprimer « ${bien.nom} » et tout son historique ? Cette action est définitive.`}
+        >
+          Supprimer ce bien
+        </BoutonConfirmer>
+      </div>
+    </>
+  );
+}
