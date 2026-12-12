@@ -61,6 +61,8 @@ export async function connecter(_: EtatFormulaire, form: FormData): Promise<Etat
     if (error.code === "email_not_confirmed")
       return { erreur: "Ton e-mail n'est pas encore confirmé. Ouvre le lien reçu à l'inscription." };
     if (error.status === 429) return { erreur: "Trop de tentatives. Réessaie dans quelques minutes." };
+    if (!error.status || error.status >= 500)
+      return { erreur: "Le serveur ne répond pas. Vérifie ta connexion et réessaie." };
     return { erreur: "E-mail ou mot de passe incorrect." };
   }
   redirect("/tableau-de-bord");
