@@ -3,7 +3,7 @@ do $$
 declare
   a uuid := gen_random_uuid();
   b uuid := gen_random_uuid();
-  v_prop uuid; v_bien uuid; v_loc uuid; v_bail uuid; v_jeton text;
+  v_prop uuid; v_bien uuid; v_bien2 uuid; v_loc uuid; v_bail uuid; v_jeton text;
   v_locb uuid; n integer; r text := '';
   ok boolean;
 begin
@@ -17,6 +17,7 @@ begin
   execute 'set local role authenticated';
   insert into public.proprietaires (nom_complet, telephone) values ('Prop A', '+2250700000001') returning id, jeton_rapport into v_prop, v_jeton;
   insert into public.biens (proprietaire_id, nom, quartier, type) values (v_prop, 'Villa A', 'Cocody', 'villa') returning id into v_bien;
+  insert into public.biens (proprietaire_id, nom, quartier, type) values (v_prop, 'Studio libre A', 'Riviera', 'studio') returning id into v_bien2;
   insert into public.locataires (nom_complet, telephone) values ('Loc A', '+2250700000002') returning id into v_loc;
   insert into public.baux (bien_id, locataire_id, loyer_mensuel, jour_echeance, debut) values (v_bien, v_loc, 150000, 5, '2026-01-01') returning id into v_bail;
   n := public.generer_echeances('2026-12-01');
@@ -27,6 +28,12 @@ begin
   r := r || format(E'\nA · voit ses échéances : %s (attendu 1)', n);
   insert into public.paiements_loyer (echeance_id, montant, moyen)
     select id, 50000, 'especes' from public.echeances limit 1;
+  begin
+    insert into public.profils (user_id, plan) values (a, 'pro');
+    ok := false;
+  exception when insufficient_privilege then ok := true;
+  end;
+  r := r || format(E'\nA · se donner le plan pro refusé : %s (attendu true)', ok);
   execute 'reset role';
 
   -- ── B essaie d'accéder aux données de A ──
@@ -46,7 +53,7 @@ begin
   r := r || format(E'\nB · lignes de A supprimées : %s (attendu 0)', n);
   insert into public.locataires (nom_complet, telephone) values ('Loc B', '+2250700000003') returning id into v_locb;
   begin
-    insert into public.baux (bien_id, locataire_id, loyer_mensuel, debut) values (v_bien, v_locb, 1000, '2026-01-01');
+    insert into public.baux (bien_id, locataire_id, loyer_mensuel, debut) values (v_bien2, v_locb, 1000, '2026-01-01');
     ok := false;
   exception when foreign_key_violation then ok := true;
   end;
@@ -65,8 +72,8 @@ begin
   perform set_config('request.jwt.claims', '{"role":"anon"}', true);
   execute 'set local role anon';
   select count(*) into n from public.rapport_proprietaire(v_jeton, '2026-12-01');
-  r := r || format(E'\nanon · bon jeton, biens du rapport : %s (attendu 1)', n);
-  r := r || format(E'\nanon · contenu : %s', (select row(x.*)::text from public.rapport_proprietaire(v_jeton, '2026-12-01') x));
+  r := r || format(E'\nanon · bon jeton, biens du rapport : %s (attendu 2)', n);
+  r := r || format(E'\nanon · contenu : %s', (select string_agg(row(x.*)::text, ' ; ') from public.rapport_proprietaire(v_jeton, '2026-12-01') x));
   select count(*) into n from public.rapport_proprietaire(repeat('0', 64), '2026-12-01');
   r := r || format(E'\nanon · mauvais jeton : %s (attendu 0)', n);
   select count(*) into n from public.rapport_proprietaire(left(v_jeton, 20), '2026-12-01');
