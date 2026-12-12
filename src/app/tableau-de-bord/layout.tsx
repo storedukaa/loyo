@@ -11,12 +11,12 @@ export default async function LayoutEspace({ children }: LayoutProps<"/tableau-d
   return (
     <div className="flex min-h-dvh flex-1">
       <aside className="ne-pas-imprimer sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-bordure bg-surface px-3 py-6 md:flex">
-        <Link href="/tableau-de-bord" className="mb-8 rounded-md px-3">
+        <Link href="/tableau-de-bord" className="mb-8 flex min-h-11 items-center rounded-md px-3">
           <Logo />
         </Link>
         <NavLaterale />
         <div className="mt-auto border-t border-bordure px-3 pt-4">
-          <Link href="/tableau-de-bord/agence" className="block rounded-md hover:underline">
+          <Link href="/tableau-de-bord/agence" className="block min-h-11 rounded-md hover:underline">
             <p className="truncate text-sm font-medium">{nomAgence}</p>
             <p className="text-xs text-texte-doux">Plan {planDe(plan).nom}</p>
           </Link>
@@ -33,15 +33,15 @@ export default async function LayoutEspace({ children }: LayoutProps<"/tableau-d
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="ne-pas-imprimer sticky top-0 z-10 flex h-14 items-center justify-between border-b border-bordure bg-surface px-4 md:hidden">
-          <Link href="/tableau-de-bord" className="rounded-md">
+          <Link href="/tableau-de-bord" className="flex min-h-11 items-center rounded-md">
             <Logo taille={22} />
           </Link>
           <div className="flex items-center gap-1">
             <Link
               href="/tableau-de-bord/agence"
-              className="max-w-40 truncate rounded-md px-2 py-2 text-sm text-texte-doux"
+              className="flex min-h-11 max-w-40 items-center rounded-md px-2 text-sm text-texte-doux"
             >
-              {nomAgence}
+              <span className="truncate">{nomAgence}</span>
             </Link>
             <form action={deconnecter}>
               <button

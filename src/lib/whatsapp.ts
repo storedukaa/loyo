@@ -18,5 +18,5 @@ export function messageRelance(p: {
 }
 
 export function messageRapport(p: { proprietaire: string; lien: string; agence: string }): string {
-  return `Bonjour ${prenom(p.proprietaire)}, voici le point sur les loyers de vos biens, mis à jour en temps réel : ${p.lien} ${p.agence}`;
+  return `Bonjour ${prenom(p.proprietaire)}, voici le point sur les loyers de vos biens, mis à jour en temps réel :\n${p.lien}\n\n${p.agence}`;
 }

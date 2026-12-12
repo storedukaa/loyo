@@ -8,7 +8,7 @@ export default function LayoutSite({ children }: LayoutProps<"/">) {
     <>
       <header className="border-b border-bordure bg-fond">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link href="/" className="rounded-md" aria-label="Loyo, accueil">
+          <Link href="/" className="flex min-h-11 items-center rounded-md" aria-label="Loyo, accueil">
             <Logo />
           </Link>
           <nav aria-label="Principal" className="flex items-center gap-1 sm:gap-2">
