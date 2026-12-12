@@ -1,0 +1,90 @@
+-- Test d'isolation entre agences. Tout est annulé à la fin (raise exception).
+do $$
+declare
+  a uuid := gen_random_uuid();
+  b uuid := gen_random_uuid();
+  v_prop uuid; v_bien uuid; v_loc uuid; v_bail uuid; v_jeton text;
+  v_locb uuid; n integer; r text := '';
+  ok boolean;
+begin
+  insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data, created_at, updated_at)
+  values
+    (a, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'test-a@loyo.invalid', '{"nom_agence":"Agence A"}', now(), now()),
+    (b, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'test-b@loyo.invalid', '{"nom_agence":"Agence B"}', now(), now());
+
+  -- ── A crée ses données ──
+  perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  insert into public.proprietaires (nom_complet, telephone) values ('Prop A', '+2250700000001') returning id, jeton_rapport into v_prop, v_jeton;
+  insert into public.biens (proprietaire_id, nom, quartier, type) values (v_prop, 'Villa A', 'Cocody', 'villa') returning id into v_bien;
+  insert into public.locataires (nom_complet, telephone) values ('Loc A', '+2250700000002') returning id into v_loc;
+  insert into public.baux (bien_id, locataire_id, loyer_mensuel, jour_echeance, debut) values (v_bien, v_loc, 150000, 5, '2026-01-01') returning id into v_bail;
+  n := public.generer_echeances('2026-12-01');
+  r := r || format(E'\nA · échéances créées : %s (attendu 1)', n);
+  n := public.generer_echeances('2026-12-15');
+  r := r || format(E'\nA · relance sans doublon : %s (attendu 0)', n);
+  select count(*) into n from public.vue_echeances;
+  r := r || format(E'\nA · voit ses échéances : %s (attendu 1)', n);
+  insert into public.paiements_loyer (echeance_id, montant, moyen)
+    select id, 50000, 'especes' from public.echeances limit 1;
+  execute 'reset role';
+
+  -- ── B essaie d'accéder aux données de A ──
+  perform set_config('request.jwt.claims', json_build_object('sub', b, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  select (select count(*) from public.proprietaires) + (select count(*) from public.biens)
+       + (select count(*) from public.locataires) + (select count(*) from public.baux)
+       + (select count(*) from public.echeances) + (select count(*) from public.paiements_loyer)
+       + (select count(*) from public.vue_echeances) + (select count(*) from public.profils where user_id = a)
+    into n;
+  r := r || format(E'\nB · lignes de A vues : %s (attendu 0)', n);
+  update public.biens set nom = 'Piraté' where id = v_bien;
+  get diagnostics n = row_count;
+  r := r || format(E'\nB · lignes de A modifiées : %s (attendu 0)', n);
+  delete from public.biens where id = v_bien;
+  get diagnostics n = row_count;
+  r := r || format(E'\nB · lignes de A supprimées : %s (attendu 0)', n);
+  insert into public.locataires (nom_complet, telephone) values ('Loc B', '+2250700000003') returning id into v_locb;
+  begin
+    insert into public.baux (bien_id, locataire_id, loyer_mensuel, debut) values (v_bien, v_locb, 1000, '2026-01-01');
+    ok := false;
+  exception when foreign_key_violation then ok := true;
+  end;
+  r := r || format(E'\nB · bail sur le bien de A refusé : %s (attendu true)', ok);
+  begin
+    insert into public.biens (user_id, proprietaire_id, nom, quartier, type) values (a, v_prop, 'Intrus', 'Plateau', 'studio');
+    ok := false;
+  exception when insufficient_privilege then ok := true;
+  end;
+  r := r || format(E'\nB · écrire au nom de A refusé : %s (attendu true)', ok);
+  n := public.generer_echeances('2026-12-01');
+  r := r || format(E'\nB · échéances générées pour lui : %s (attendu 0)', n);
+  execute 'reset role';
+
+  -- ── anon et le rapport ──
+  perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+  execute 'set local role anon';
+  select count(*) into n from public.rapport_proprietaire(v_jeton, '2026-12-01');
+  r := r || format(E'\nanon · bon jeton, biens du rapport : %s (attendu 1)', n);
+  r := r || format(E'\nanon · contenu : %s', (select row(x.*)::text from public.rapport_proprietaire(v_jeton, '2026-12-01') x));
+  select count(*) into n from public.rapport_proprietaire(repeat('0', 64), '2026-12-01');
+  r := r || format(E'\nanon · mauvais jeton : %s (attendu 0)', n);
+  select count(*) into n from public.rapport_proprietaire(left(v_jeton, 20), '2026-12-01');
+  r := r || format(E'\nanon · jeton trop court : %s (attendu 0)', n);
+  begin
+    select count(*) into n from public.biens;
+    r := r || format(E'\nanon · lecture directe des biens : %s ligne(s)', n);
+  exception when insufficient_privilege then
+    r := r || E'\nanon · lecture directe des biens : refusée (attendu)';
+  end;
+  begin
+    n := public.generer_echeances('2026-12-01');
+    r := r || E'\nanon · generer_echeances : autorisée (PROBLÈME)';
+  exception when insufficient_privilege then
+    r := r || E'\nanon · generer_echeances : refusée (attendu)';
+  end;
+  execute 'reset role';
+
+  raise exception 'RÉSULTATS (tout est annulé) :%', r;
+end;
+$$;
