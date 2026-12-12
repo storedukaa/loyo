@@ -6,7 +6,7 @@ export function SelecteurMois({ mois, base, extra }: { mois: string; base: strin
   const lien = (m: string) => `${base}?mois=${cleMois(m)}${extra ? `&${extra}` : ""}`;
   const estCourant = mois === moisCourant();
   const bouton =
-    "flex size-11 items-center justify-center rounded-lg border border-bordure-forte bg-surface text-texte hover:bg-surface-2";
+    "flex size-11 items-center justify-center rounded-md border border-bordure-forte bg-surface text-texte hover:bg-surface-2";
   return (
     <div className="flex items-center gap-2">
       <Link href={lien(decalerMois(mois, -1))} className={bouton} aria-label="Mois précédent">

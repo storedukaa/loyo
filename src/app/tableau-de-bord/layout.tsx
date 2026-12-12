@@ -10,7 +10,7 @@ export default async function LayoutEspace({ children }: LayoutProps<"/tableau-d
   const { nomAgence, plan } = await lireProfil();
   return (
     <div className="flex min-h-dvh flex-1">
-      <aside className="ne-pas-imprimer sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-bordure bg-surface px-3 py-5 md:flex">
+      <aside className="ne-pas-imprimer sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-bordure bg-surface px-3 py-6 md:flex">
         <Link href="/tableau-de-bord" className="mb-8 rounded-md px-3">
           <Logo />
         </Link>
@@ -23,7 +23,7 @@ export default async function LayoutEspace({ children }: LayoutProps<"/tableau-d
           <form action={deconnecter} className="mt-3">
             <button
               type="submit"
-              className="-mx-2 flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-texte-doux hover:bg-surface-2 hover:text-texte"
+              className="-mx-2 flex min-h-11 items-center gap-2 rounded-md px-2 text-sm text-texte-doux hover:bg-surface-2 hover:text-texte"
             >
               <IconeSortie /> Se déconnecter
             </button>
@@ -47,7 +47,7 @@ export default async function LayoutEspace({ children }: LayoutProps<"/tableau-d
               <button
                 type="submit"
                 aria-label="Se déconnecter"
-                className="flex size-11 items-center justify-center rounded-lg text-texte-doux hover:bg-surface-2"
+                className="flex size-11 items-center justify-center rounded-md text-texte-doux hover:bg-surface-2"
               >
                 <IconeSortie />
               </button>

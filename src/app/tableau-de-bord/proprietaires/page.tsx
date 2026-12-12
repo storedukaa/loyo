@@ -44,8 +44,8 @@ export default async function PageProprietaires() {
                   <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
                     <p className="font-medium">{p.nom_complet}</p>
                     <p className="text-sm text-texte-doux">
-                      {nbBiens} bien{nbBiens > 1 ? "s" : ""} · {p.pays}
-                      {p.telephone ? ` · ${formaterTelephone(p.telephone)}` : ""}
+                      {nbBiens} bien{nbBiens > 1 ? "s" : ""}, {p.pays}
+                      {p.telephone ? `, ${formaterTelephone(p.telephone)}` : ""}
                     </p>
                   </div>
                   <div className="mt-4 flex flex-wrap gap-2">

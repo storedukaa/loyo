@@ -46,7 +46,7 @@ export default async function PageBien({ params }: PageProps<"/tableau-de-bord/b
       </p>
       <EnTetePage
         titre={bien.nom}
-        description={`${typesBien[bien.type as TypeBien] ?? bien.type} · ${bien.quartier}, ${bien.ville}${bien.adresse ? ` · ${bien.adresse}` : ""}`}
+        description={`${typesBien[bien.type as TypeBien] ?? bien.type} à ${bien.quartier}, ${bien.ville}${bien.adresse ? `. ${bien.adresse}` : ""}`}
         actions={
           <LienBouton href={`/tableau-de-bord/biens/${bien.id}/modifier`} variante="secondaire">
             Modifier
@@ -100,7 +100,7 @@ export default async function PageBien({ params }: PageProps<"/tableau-de-bord/b
           <p className="mt-2 text-lg font-semibold">{bien.proprietaires?.nom_complet}</p>
           <p className="text-sm text-texte-doux">
             {bien.proprietaires?.pays}
-            {bien.proprietaires?.telephone ? ` · ${formaterTelephone(bien.proprietaires.telephone)}` : ""}
+            {bien.proprietaires?.telephone ? `, ${formaterTelephone(bien.proprietaires.telephone)}` : ""}
           </p>
           <LienBouton href="/tableau-de-bord/proprietaires" variante="secondaire" className="mt-4">
             Partager son rapport
@@ -144,7 +144,7 @@ export default async function PageBien({ params }: PageProps<"/tableau-de-bord/b
                 <span className="font-medium">{b.locataires?.nom_complet}</span>
                 <span className="text-texte-doux">
                   {" "}
-                  · du {formaterDate(b.debut, true)} au {formaterDate(b.fin ?? "", true)} ·{" "}
+                  du {formaterDate(b.debut, true)} au {formaterDate(b.fin ?? "", true)}, loyer de{" "}
                 </span>
                 <span className="chiffres">{formaterMontant(b.loyer_mensuel)}</span>
               </p>

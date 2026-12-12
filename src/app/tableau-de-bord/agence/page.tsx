@@ -21,7 +21,7 @@ export default async function PageAgence() {
         <h2 className="text-sm font-medium text-texte-doux">Plan actuel</h2>
         <p className="mt-1 text-lg font-semibold">{p.nom}</p>
         <p className="text-sm text-texte-doux">
-          Jusqu&apos;à {p.limiteBiens} biens · {p.prix ? `${formaterMontant(p.prix)} par mois` : "gratuit"}
+          Jusqu&apos;à {p.limiteBiens} biens, {p.prix ? `${formaterMontant(p.prix)} par mois` : "gratuit"}
         </p>
         <LienBouton href="/tarifs" variante="secondaire" className="mt-4">
           Voir les tarifs

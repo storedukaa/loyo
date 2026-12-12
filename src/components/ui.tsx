@@ -3,10 +3,10 @@ import type { ComponentProps, ReactNode } from "react";
 import { libellesStatut, type Statut } from "@/lib/statuts";
 
 const base =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors disabled:opacity-60 disabled:cursor-not-allowed";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 text-[15px] font-medium transition-colors disabled:opacity-60 disabled:cursor-not-allowed";
 
 export const styleBouton = {
-  principal: `${base} bg-accent text-sur-accent hover:bg-accent-survol`,
+  principal: `${base} bg-accent text-sur-accent hover:bg-accent-survol active:translate-y-px`,
   secondaire: `${base} border border-bordure-forte bg-surface text-texte hover:bg-surface-2`,
   discret: `${base} text-texte-doux hover:bg-surface-2 hover:text-texte`,
   danger: `${base} border border-bordure-forte bg-surface text-danger hover:bg-danger-doux`,
@@ -40,7 +40,7 @@ const pastilles: Record<Statut, string> = {
 export function BadgeStatut({ statut }: { statut: Statut }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${stylesStatut[statut]}`}
+      className={`inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-[13px] font-medium whitespace-nowrap ${stylesStatut[statut]}`}
     >
       <span className={`size-1.5 rounded-full ${pastilles[statut]}`} aria-hidden="true" />
       {libellesStatut[statut]}
@@ -60,8 +60,8 @@ export function EnTetePage({
   return (
     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{titre}</h1>
-        {description ? <p className="mt-1 text-sm text-texte-doux">{description}</p> : null}
+        <h1 className="text-[28px] leading-tight font-semibold">{titre}</h1>
+        {description ? <p className="mt-1.5 max-w-2xl text-[15px] text-texte-doux">{description}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
     </div>
@@ -70,7 +70,7 @@ export function EnTetePage({
 
 export function Carte({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`rounded-xl border border-bordure bg-surface ${className ?? ""}`}>{children}</div>
+    <div className={`rounded-lg border border-bordure bg-surface ${className ?? ""}`}>{children}</div>
   );
 }
 
@@ -84,10 +84,10 @@ export function EtatVide({
   actions?: ReactNode;
 }) {
   return (
-    <Carte className="px-6 py-12 text-center">
-      <h2 className="text-base font-semibold">{titre}</h2>
-      <p className="mx-auto mt-2 max-w-md text-sm text-texte-doux">{texte}</p>
-      {actions ? <div className="mt-6 flex flex-wrap justify-center gap-2">{actions}</div> : null}
+    <Carte className="px-6 py-12 sm:px-10">
+      <h2 className="text-xl font-semibold">{titre}</h2>
+      <p className="mt-2 max-w-lg text-[15px] text-texte-doux">{texte}</p>
+      {actions ? <div className="mt-6 flex flex-wrap gap-2">{actions}</div> : null}
     </Carte>
   );
 }
@@ -100,7 +100,7 @@ export function Message({ type, children }: { type: "erreur" | "succes" | "info"
         ? "bg-succes-doux text-succes"
         : "bg-accent-doux text-accent-texte";
   return (
-    <p role={type === "erreur" ? "alert" : "status"} className={`rounded-lg px-3 py-2 text-sm ${s}`}>
+    <p role={type === "erreur" ? "alert" : "status"} className={`rounded-md px-3 py-2.5 text-sm ${s}`}>
       {children}
     </p>
   );

@@ -61,7 +61,7 @@ export default async function PageBiens() {
                     <div className="min-w-0">
                       <p className="truncate font-medium">{b.nom}</p>
                       <p className="truncate text-sm text-texte-doux">
-                        {typesBien[b.type as TypeBien] ?? b.type} · {b.quartier}
+                        {typesBien[b.type as TypeBien] ?? b.type}, {b.quartier}
                       </p>
                     </div>
                     <div className="lg:order-last">

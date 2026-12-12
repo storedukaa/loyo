@@ -27,8 +27,10 @@ export function NavLaterale() {
             key={href}
             href={href}
             aria-current={actif ? "page" : undefined}
-            className={`flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors ${
-              actif ? "bg-accent-doux text-accent-texte" : "text-texte-doux hover:bg-surface-2 hover:text-texte"
+            className={`relative flex min-h-11 items-center gap-3 rounded-md px-3 text-[15px] transition-colors ${
+              actif
+                ? "bg-surface-2 font-medium text-texte before:absolute before:inset-y-2 before:-left-3 before:w-0.5 before:rounded-sm before:bg-accent"
+                : "text-texte-doux hover:bg-surface-2 hover:text-texte"
             }`}
           >
             <Icone />
@@ -56,8 +58,8 @@ export function NavOnglets() {
               <Link
                 href={href}
                 aria-current={actif ? "page" : undefined}
-                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-medium ${
-                  actif ? "text-accent-texte" : "text-texte-doux"
+                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 border-t-2 px-1 text-[11px] font-medium ${
+                  actif ? "border-accent text-accent-texte" : "border-transparent text-texte-doux"
                 }`}
               >
                 <Icone />

@@ -94,7 +94,7 @@ export default async function PageCeMois({ searchParams }: PageProps<"/tableau-d
         </div>
       ) : null}
 
-      <dl className="mb-6 grid grid-cols-2 overflow-hidden rounded-xl border border-bordure bg-surface lg:grid-cols-4">
+      <dl className="mb-8 grid grid-cols-2 overflow-hidden rounded-lg border border-bordure bg-surface lg:grid-cols-4">
         <Chiffre libelle="Attendu" valeur={formaterMontant(attendu)} detail={`${echeances.length} loyer${echeances.length > 1 ? "s" : ""}`} />
         <Chiffre libelle="Encaissé" valeur={formaterMontant(encaisse)} detail={`Reste ${formaterMontant(attendu - encaisse)}`} />
         <Chiffre
@@ -104,14 +104,14 @@ export default async function PageCeMois({ searchParams }: PageProps<"/tableau-d
           ton={retards.length ? "danger" : undefined}
         />
         <Chiffre libelle="Taux d'encaissement" valeur={`${taux} %`} detail={`${formaterMontant(encaisse)} sur ${formaterMontant(attendu)}`}>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
+          <div className="mt-2.5 h-1 overflow-hidden rounded-sm bg-surface-2" aria-hidden="true">
             <div className="h-full bg-accent" style={{ width: `${Math.min(taux, 100)}%` }} />
           </div>
         </Chiffre>
       </dl>
 
-      <nav aria-label="Filtrer par statut" className="-mx-4 mb-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-        <ul className="flex gap-2">
+      <nav aria-label="Filtrer par statut" className="-mx-4 mb-4 overflow-x-auto border-b border-bordure px-4 sm:mx-0 sm:px-0">
+        <ul className="flex gap-1">
           {FILTRES.map((f) => {
             const actif = filtre === f.cle;
             return (
@@ -119,14 +119,14 @@ export default async function PageCeMois({ searchParams }: PageProps<"/tableau-d
                 <Link
                   href={`/tableau-de-bord?mois=${cleMois(mois)}${f.cle === "tout" ? "" : `&filtre=${f.cle}`}`}
                   aria-current={actif ? "page" : undefined}
-                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-sm whitespace-nowrap ${
+                  className={`-mb-px inline-flex min-h-11 items-center gap-1.5 border-b-2 px-3 text-[15px] whitespace-nowrap ${
                     actif
-                      ? "border-accent bg-accent text-sur-accent"
-                      : "border-bordure-forte bg-surface text-texte hover:bg-surface-2"
+                      ? "border-accent font-medium text-texte"
+                      : "border-transparent text-texte-doux hover:text-texte"
                   }`}
                 >
                   {f.libelle}
-                  <span className={`chiffres ${actif ? "" : "text-texte-doux"}`}>{compte(f.cle)}</span>
+                  <span className="chiffres rounded bg-surface-2 px-1.5 text-[13px] text-texte-doux">{compte(f.cle)}</span>
                 </Link>
               </li>
             );
@@ -174,12 +174,10 @@ export default async function PageCeMois({ searchParams }: PageProps<"/tableau-d
                         <Link href={`/tableau-de-bord/biens/${e.bien_id}`} className="hover:underline">
                           {e.bien_nom}
                         </Link>
-                        {" · "}
-                        {e.bien_quartier}
-                        {" · "}
-                        <span className={e.statut === "en_retard" ? "text-danger" : undefined}>
-                          {e.statut === "payee" ? "réglé" : `avant le ${formaterDate(e.date_limite ?? jour)}`}
-                        </span>
+                        , {e.bien_quartier}
+                      </p>
+                      <p className={`text-[13px] ${e.statut === "en_retard" ? "text-danger" : "text-texte-doux"}`}>
+                        {e.statut === "payee" ? "Réglé" : `À payer avant le ${formaterDate(e.date_limite ?? jour)}`}
                       </p>
                     </div>
                     <p className="chiffres text-right text-sm md:text-base">
@@ -245,9 +243,9 @@ function Chiffre({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="border-bordure p-4 [&:nth-child(-n+2)]:border-b odd:border-r lg:border-r lg:[&:nth-child(-n+2)]:border-b-0 lg:last:border-r-0">
-      <dt className="text-xs font-medium text-texte-doux">{libelle}</dt>
-      <dd className={`chiffres mt-1 text-lg font-semibold tracking-tight sm:text-xl ${ton === "danger" ? "text-danger" : ""}`}>
+    <div className="border-bordure p-4 sm:p-5 [&:nth-child(-n+2)]:border-b odd:border-r lg:border-r lg:[&:nth-child(-n+2)]:border-b-0 lg:last:border-r-0">
+      <dt className="text-[13px] font-medium text-texte-doux">{libelle}</dt>
+      <dd className={`titre chiffres mt-1 text-xl font-semibold sm:text-2xl ${ton === "danger" ? "text-danger" : ""}`}>
         {valeur}
       </dd>
       <dd className="chiffres mt-0.5 text-xs text-texte-doux">{detail}</dd>

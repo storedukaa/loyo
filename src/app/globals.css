@@ -1,54 +1,30 @@
 @import "tailwindcss";
 
 /* ── Jetons de couleur Loyo ──
-   Un seul accent (bleu pétrole) + des neutres chauds.
-   Contrastes mesurés (scripts/contraste.mjs) : AA pour chaque paire texte/fond. */
+   Un seul accent (bleu pétrole) + des neutres froids, légèrement verts.
+   Thème clair uniquement. Contrastes mesurés (scripts/contraste.mjs) : AA pour chaque paire texte/fond. */
 :root {
-  --fond: #faf8f5;
+  /* Papier froid, encre pétrole : un registre net, pas une maquette générique. */
+  --fond: #f5f6f3;
   --surface: #ffffff;
-  --surface-2: #f3f0eb;
-  --bordure: #e4dfd7;
-  --bordure-forte: #cfc8bd;
-  --texte: #1f1c18;
-  --texte-doux: #655e54;
+  --surface-2: #eceee9;
+  --bordure: #dadfd9;
+  --bordure-forte: #bcc4bd;
+  --texte: #13211f;
+  --texte-doux: #55605c;
   --accent: #0e5a6b;
-  --accent-survol: #0a4856;
+  --accent-survol: #0a4654;
   --sur-accent: #ffffff;
-  --accent-doux: #e2eef0;
-  --accent-texte: #0e5a6b;
-  --succes: #1d6a39;
-  --succes-doux: #e3f1e7;
-  --alerte: #84560a;
-  --alerte-doux: #faefd8;
-  --danger: #b12a1c;
-  --danger-doux: #fbe8e5;
+  --accent-doux: #dcecee;
+  --accent-texte: #0c5263;
+  --succes: #1b6a39;
+  --succes-doux: #dff0e3;
+  --alerte: #855607;
+  --alerte-doux: #faeed3;
+  --danger: #b0261d;
+  --danger-doux: #fae5e1;
   --focus: #0e5a6b;
   color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --fond: #151311;
-    --surface: #1d1a17;
-    --surface-2: #26221e;
-    --bordure: #35302a;
-    --bordure-forte: #4a443c;
-    --texte: #f2eee8;
-    --texte-doux: #aaa297;
-    --accent: #4fb0c6;
-    --accent-survol: #6cc1d4;
-    --sur-accent: #0a1d22;
-    --accent-doux: #16343c;
-    --accent-texte: #6cc1d4;
-    --succes: #62c486;
-    --succes-doux: #172e20;
-    --alerte: #e3b55a;
-    --alerte-doux: #33280f;
-    --danger: #f2877a;
-    --danger-doux: #3a1b17;
-    --focus: #6cc1d4;
-    color-scheme: dark;
-  }
 }
 
 @theme inline {
@@ -71,8 +47,8 @@
   --color-danger: var(--danger);
   --color-danger-doux: var(--danger-doux);
   --color-focus: var(--focus);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-texte);
+  --font-titre: var(--font-titre);
 }
 
 html {
@@ -82,7 +58,16 @@ html {
 body {
   background: var(--fond);
   color: var(--texte);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-texte), system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3,
+.titre {
+  font-family: var(--font-titre), var(--font-texte), system-ui, sans-serif;
+  font-optical-sizing: auto;
+  letter-spacing: -0.015em;
 }
 
 /* Chiffres alignés pour tous les montants */

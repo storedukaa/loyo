@@ -12,7 +12,8 @@ export default function MentionsLegales() {
         <p>
           {site.nom}, service édité par [À COMPLÉTER : raison sociale, forme juridique, capital].<br />
           Siège : {site.adresse}<br />
-          RCCM : [À COMPLÉTER] · Contact : {site.contact}<br />
+          RCCM : [À COMPLÉTER]<br />
+          Contact : {site.contact}<br />
           Directeur de la publication : [À COMPLÉTER]
         </p>
       </section>

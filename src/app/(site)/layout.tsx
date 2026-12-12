@@ -6,16 +6,16 @@ import { site } from "@/config/site";
 export default function LayoutSite({ children }: LayoutProps<"/">) {
   return (
     <>
-      <header className="sticky top-0 z-20 border-b border-bordure bg-fond/95 backdrop-blur supports-[backdrop-filter]:bg-fond/85">
+      <header className="border-b border-bordure bg-fond">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link href="/" className="rounded-md" aria-label="Loyo, accueil">
             <Logo />
           </Link>
           <nav aria-label="Principal" className="flex items-center gap-1 sm:gap-2">
-            <Link href="/tarifs" className="hidden min-h-11 items-center rounded-lg px-3 text-sm text-texte-doux hover:text-texte sm:inline-flex">
+            <Link href="/tarifs" className="hidden min-h-11 items-center rounded-md px-3 text-[15px] text-texte-doux hover:text-texte sm:inline-flex">
               Tarifs
             </Link>
-            <Link href="/connexion" className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-texte-doux hover:text-texte">
+            <Link href="/connexion" className="inline-flex min-h-11 items-center rounded-md px-3 text-[15px] text-texte-doux hover:text-texte">
               Connexion
             </Link>
             <LienBouton href="/inscription">Essayer</LienBouton>
@@ -47,7 +47,7 @@ export default function LayoutSite({ children }: LayoutProps<"/">) {
           </div>
         </div>
         <div className="mx-auto max-w-6xl border-t border-bordure px-4 py-6 text-xs text-texte-doux sm:px-6">
-          © {new Date().getFullYear()} {site.nom} · {site.pays} · Contact : {site.contact}
+          © {new Date().getFullYear()} {site.nom}, {site.pays}. Contact : {site.contact}
         </div>
       </footer>
     </>

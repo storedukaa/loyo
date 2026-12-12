@@ -39,7 +39,7 @@ export default function Conditions() {
       </section>
       <section>
         <h2>Contact</h2>
-        <p>{site.contact} · {site.adresse}</p>
+        <p>{site.contact}, {site.adresse}</p>
       </section>
     </PageLegale>
   );

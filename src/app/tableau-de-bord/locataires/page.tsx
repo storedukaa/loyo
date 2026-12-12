@@ -40,7 +40,7 @@ export default async function PageLocataires() {
                     <p className="truncate font-medium">{l.nom_complet}</p>
                     <p className="truncate text-sm text-texte-doux">
                       <span className="chiffres">{formaterTelephone(l.telephone)}</span>
-                      {" · "}
+                      {", "}
                       {actif ? (
                         <Link href={`/tableau-de-bord/biens/${actif.bien_id}`} className="hover:underline">
                           {actif.biens?.nom}

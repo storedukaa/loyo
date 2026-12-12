@@ -24,7 +24,7 @@ export default async function PageLouer({ params }: PageProps<"/tableau-de-bord/
   const libres = (locataires ?? []).filter((l) => !occupes.has(l.id));
   return (
     <div className="max-w-2xl">
-      <EnTetePage titre="Mettre en location" description={`${bien.nom} · ${bien.quartier}`} />
+      <EnTetePage titre="Mettre en location" description={`${bien.nom}, ${bien.quartier}`} />
       <Carte className="p-4 sm:p-6">
         <FormulaireLouer bienId={bien.id} locataires={libres} aujourdhui={aujourdhui()} />
       </Carte>

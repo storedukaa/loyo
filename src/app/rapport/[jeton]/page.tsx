@@ -45,7 +45,7 @@ export default async function PageRapport({ params, searchParams }: PageProps<"/
       </div>
       <p className="mt-6 hidden text-base font-medium capitalize print:block">{formaterMois(mois)}</p>
 
-      <dl className="mt-6 grid grid-cols-2 overflow-hidden rounded-xl border border-bordure bg-surface">
+      <dl className="mt-6 grid grid-cols-2 overflow-hidden rounded-lg border border-bordure bg-surface">
         <div className="border-r border-bordure p-4">
           <dt className="text-xs font-medium text-texte-doux">Total dû</dt>
           <dd className="chiffres mt-1 text-xl font-semibold tracking-tight">{formaterMontant(du)}</dd>

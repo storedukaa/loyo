@@ -12,6 +12,11 @@ export default async function PageConnexion({ searchParams }: PageProps<"/connex
     <Carte className="p-6">
       <h1 className="text-xl font-semibold tracking-tight">Connexion</h1>
       <p className="mt-1 mb-6 text-sm text-texte-doux">Retrouve les loyers de ton agence.</p>
+      {erreur === "confirme" ? (
+        <div className="mb-4">
+          <Message type="succes">Ton e-mail est confirmé. Connecte-toi pour ouvrir ton espace.</Message>
+        </div>
+      ) : null}
       {erreur === "lien" ? (
         <div className="mb-4">
           <Message type="erreur">Ce lien n&apos;est plus valable. Connecte-toi ou recommence l&apos;inscription.</Message>

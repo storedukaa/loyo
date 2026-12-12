@@ -23,7 +23,7 @@ export function Logo({ className, avecMot = true, taille = 24 }: Props) {
     <span className={`inline-flex items-center gap-2 ${className ?? ""}`}>
       <Symbole taille={taille} />
       {avecMot ? (
-        <span className="text-lg font-semibold tracking-tight text-texte">Loyo</span>
+        <span className="titre text-xl font-semibold text-texte">Loyo</span>
       ) : (
         <span className="sr-only">Loyo</span>
       )}

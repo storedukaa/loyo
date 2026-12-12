@@ -4,17 +4,18 @@ import { LienBouton } from "./ui";
 
 export function GrilleTarifs() {
   const { gratuit, pro } = site.plans;
+  const colonne = "flex flex-col p-6 sm:p-8";
   return (
-    <div className="grid gap-4 md:grid-cols-[1fr_1fr_0.8fr]">
-      <div className="flex flex-col rounded-xl border border-bordure bg-surface p-6">
-        <h3 className="font-semibold">{gratuit.nom}</h3>
-        <p className="mt-1 text-sm text-texte-doux">{gratuit.resume}</p>
-        <p className="mt-5 text-3xl font-semibold tracking-tight">Gratuit</p>
+    <div className="grid overflow-hidden rounded-lg border border-bordure bg-surface md:grid-cols-[1fr_1fr_0.9fr] md:divide-x md:divide-bordure">
+      <div className={colonne}>
+        <h3 className="text-xl font-semibold">{gratuit.nom}</h3>
+        <p className="mt-1 text-[15px] text-texte-doux">{gratuit.resume}</p>
+        <p className="titre mt-6 text-4xl font-semibold">0&nbsp;FCFA</p>
         <p className="text-sm text-texte-doux">sans limite de durée</p>
-        <ul className="mt-6 flex flex-col gap-2 text-sm">
+        <ul className="mt-6 flex flex-col gap-2.5 text-[15px]">
           {gratuit.inclus.map((x) => (
-            <li key={x} className="flex gap-2">
-              <span className="text-accent-texte" aria-hidden="true">✓</span>
+            <li key={x} className="flex gap-2.5">
+              <Coche />
               {x}
             </li>
           ))}
@@ -24,18 +25,15 @@ export function GrilleTarifs() {
         </LienBouton>
       </div>
 
-      <div className="flex flex-col rounded-xl border-2 border-accent bg-surface p-6">
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="font-semibold">{pro.nom}</h3>
-          <span className="rounded-full bg-accent-doux px-2.5 py-0.5 text-xs font-medium text-accent-texte">Le plus choisi</span>
-        </div>
-        <p className="mt-1 text-sm text-texte-doux">{pro.resume}</p>
-        <p className="chiffres mt-5 text-3xl font-semibold tracking-tight">{formaterMontant(pro.prix)}</p>
+      <div className={`${colonne} bg-accent-doux/40 shadow-[inset_0_4px_0_var(--accent)]`}>
+        <h3 className="text-xl font-semibold">{pro.nom}</h3>
+        <p className="mt-1 text-[15px] text-texte-doux">{pro.resume}</p>
+        <p className="titre chiffres mt-6 text-4xl font-semibold">{formaterMontant(pro.prix)}</p>
         <p className="text-sm text-texte-doux">par mois, sans engagement</p>
-        <ul className="mt-6 flex flex-col gap-2 text-sm">
+        <ul className="mt-6 flex flex-col gap-2.5 text-[15px]">
           {pro.inclus.map((x) => (
-            <li key={x} className="flex gap-2">
-              <span className="text-accent-texte" aria-hidden="true">✓</span>
+            <li key={x} className="flex gap-2.5">
+              <Coche />
               {x}
             </li>
           ))}
@@ -45,14 +43,22 @@ export function GrilleTarifs() {
         </LienBouton>
       </div>
 
-      <div className="flex flex-col rounded-xl border border-dashed border-bordure-forte p-6">
-        <h3 className="font-semibold">{site.surDemande.nom}</h3>
-        <p className="mt-1 text-sm text-texte-doux">{site.surDemande.resume}</p>
-        <p className="mt-5 text-sm">
-          Au-delà de {pro.limiteBiens} biens, on fixe le prix ensemble selon ton portefeuille.
-        </p>
-        <p className="mt-auto pt-8 text-sm text-texte-doux">Contact : {site.contact}</p>
+      <div className={`${colonne} border-t border-bordure md:border-t-0`}>
+        <h3 className="text-xl font-semibold">{site.surDemande.nom}</h3>
+        <p className="mt-1 text-[15px] text-texte-doux">De {pro.limiteBiens + 1} à {site.surDemande.limiteBiens} biens.</p>
+        <p className="titre chiffres mt-6 text-4xl font-semibold">{formaterMontant(site.surDemande.prix)}</p>
+        <p className="text-sm text-texte-doux">par mois, à partir de</p>
+        <p className="mt-6 text-[15px]">On fixe le prix ensemble selon la taille de ton portefeuille.</p>
+        <p className="mt-6 text-sm text-texte-doux">Contact : {site.contact}</p>
       </div>
     </div>
+  );
+}
+
+function Coche() {
+  return (
+    <svg viewBox="0 0 16 16" className="mt-1 size-4 shrink-0 text-accent" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <path d="m3 8.5 3 3 7-7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
