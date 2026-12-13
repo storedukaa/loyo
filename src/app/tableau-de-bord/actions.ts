@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { exigerUtilisateur, lireProfil } from "@/lib/auth";
 import { planDe } from "@/config/site";
 import { aujourdhui, decalerMois, moisCourant } from "@/lib/format";
-import { moyensPaiement, typesBien, type MoyenPaiement, type TypeBien } from "@/lib/statuts";
+import { FIN_DOLLAR_CASH, moyensPaiement, typesBien, type MoyenPaiement, type TypeBien } from "@/lib/statuts";
 import {
   ErreursChamps,
   estUuid,
@@ -57,6 +57,12 @@ export async function encaisser(_: EtatFormulaire, form: FormData): Promise<Etat
   if (payeLe > aujourdhui()) {
     e.ajouter("paye_le", "Date : elle ne peut pas être dans le futur.");
     return e.etat();
+  }
+  if (moyen === "especes_usd" && payeLe >= FIN_DOLLAR_CASH) {
+    return {
+      erreur:
+        "Depuis le 9 avril 2027, la Banque centrale interdit les paiements en espèces en dollars. Choisis le mobile money, un virement ou des espèces en CDF.",
+    };
   }
 
   const { error } = await supabase
@@ -252,6 +258,10 @@ export async function mettreEnLocation(_: EtatFormulaire, form: FormData): Promi
   const loyer = lireMontant(form, "loyer_mensuel", e, "Loyer mensuel");
   const jour = lireEntier(form, "jour_echeance", e, { libelle: "Jour d'échéance", min: 1, max: 28 });
   const debut = lireDate(form, "debut", e, { libelle: "Date de début" });
+  const devise = lireChoix(form, "devise", e, { libelle: "Devise", valeurs: ["USD", "CDF"] as const });
+  const garantieSaisie = String(form.get("garantie_montant") ?? "").trim() !== "";
+  const garantie = garantieSaisie ? lireMontant(form, "garantie_montant", e, "Garantie locative") : null;
+  const garantieRecue = garantieSaisie ? lireDate(form, "garantie_recue_le", e, { libelle: "Garantie reçue le" }) : null;
 
   const choix = form.get("locataire_id");
   let locataireId: string | null = null;
@@ -265,7 +275,7 @@ export async function mettreEnLocation(_: EtatFormulaire, form: FormData): Promi
   } else {
     e.ajouter("locataire_id", "Locataire : choisis-en un ou crée-le.");
   }
-  if (!e.vide || !loyer || !jour || !debut) return e.etat();
+  if (!e.vide || !loyer || !jour || !debut || !devise) return e.etat();
 
   const { count } = await supabase
     .from("baux")
@@ -286,6 +296,9 @@ export async function mettreEnLocation(_: EtatFormulaire, form: FormData): Promi
     loyer_mensuel: loyer,
     jour_echeance: jour,
     debut,
+    devise,
+    garantie_montant: garantie,
+    garantie_recue_le: garantieRecue,
   });
   if (error) {
     if (error.code === "23503") return { erreur: "Ce bien ou ce locataire est introuvable." };
@@ -378,9 +391,9 @@ export async function renommerAgence(_: EtatFormulaire, form: FormData): Promise
 }
 
 // ─────────────────────────────────────────────────────────────
-// Exemple Kaya Immo (données inventées, pour l'agence connectée uniquement)
+// Exemple Mbote Immo, Kinshasa (données inventées, pour l'agence connectée uniquement)
 // ─────────────────────────────────────────────────────────────
-export async function chargerExempleKaya(): Promise<{ erreur?: string }> {
+export async function chargerExemple(): Promise<{ erreur?: string }> {
   const { supabase } = await exigerUtilisateur();
   const { count } = await supabase.from("biens").select("id", { count: "exact", head: true });
   if ((count ?? 0) > 0) return { erreur: "L'exemple ne se charge que sur une agence vide." };
@@ -390,12 +403,13 @@ export async function chargerExempleKaya(): Promise<{ erreur?: string }> {
   const mois1 = decalerMois(mois0, -1);
   const mois2 = decalerMois(mois0, -2);
 
+  // Une agence de Kinshasa : bailleurs à Bruxelles, Johannesburg et Kinshasa, loyers surtout en dollars.
   const { data: props, error: e1 } = await supabase
     .from("proprietaires")
     .insert([
-      { nom_complet: "Konan Yao", telephone: "+2250700000101", pays: "Côte d'Ivoire" },
-      { nom_complet: "Aminata Diabaté", telephone: "+33600000001", pays: "France" },
-      { nom_complet: "Serge Kouadio", telephone: "+15140000001", pays: "Canada" },
+      { nom_complet: "Jean-Pierre Mukendi", telephone: "+32470000001", pays: "Belgique" },
+      { nom_complet: "Christine Kabamba", telephone: "+27820000001", pays: "Afrique du Sud" },
+      { nom_complet: "Patrick Ilunga", telephone: "+243810000101", pays: "République démocratique du Congo" },
     ])
     .select("id, nom_complet");
   if (e1 || !props) return echec;
@@ -404,14 +418,14 @@ export async function chargerExempleKaya(): Promise<{ erreur?: string }> {
   const { data: biens, error: e2 } = await supabase
     .from("biens")
     .insert([
-      { nom: "Résidence Les Palmiers, appt A3", quartier: "Cocody", type: "appartement", proprietaire_id: prop("Konan Yao") },
-      { nom: "Villa Riviera 3", quartier: "Riviera", type: "villa", proprietaire_id: prop("Aminata Diabaté") },
-      { nom: "Studio Zone 4", quartier: "Marcory", type: "studio", proprietaire_id: prop("Konan Yao") },
-      { nom: "Appartement 8e tranche", quartier: "Angré", type: "appartement", proprietaire_id: prop("Serge Kouadio") },
-      { nom: "Bureau rue du Commerce", quartier: "Plateau", type: "bureau", proprietaire_id: prop("Aminata Diabaté") },
-      { nom: "Magasin Anoumabo", quartier: "Marcory", type: "magasin", proprietaire_id: prop("Konan Yao") },
-      { nom: "Duplex Palmeraie", quartier: "Riviera", type: "villa", proprietaire_id: prop("Serge Kouadio") },
-      { nom: "Studio Danga", quartier: "Cocody", type: "studio", proprietaire_id: prop("Aminata Diabaté") },
+      { nom: "Résidence du Fleuve, appt 3B", quartier: "Gombe", type: "appartement", proprietaire_id: prop("Jean-Pierre Mukendi") },
+      { nom: "Villa Ma Campagne", quartier: "Ngaliema", type: "villa", proprietaire_id: prop("Christine Kabamba") },
+      { nom: "Studio Lemba Super", quartier: "Lemba", type: "studio", proprietaire_id: prop("Patrick Ilunga") },
+      { nom: "Appartement 7e rue", quartier: "Limete", type: "appartement", proprietaire_id: prop("Patrick Ilunga") },
+      { nom: "Bureau boulevard du 30 Juin", quartier: "Gombe", type: "bureau", proprietaire_id: prop("Jean-Pierre Mukendi") },
+      { nom: "Magasin Kintambo Magasin", quartier: "Kintambo", type: "magasin", proprietaire_id: prop("Patrick Ilunga") },
+      { nom: "Villa Binza Pigeon", quartier: "Ngaliema", type: "villa", proprietaire_id: prop("Christine Kabamba") },
+      { nom: "Studio Bandal", quartier: "Bandalungwa", type: "studio", proprietaire_id: prop("Jean-Pierre Mukendi") },
     ])
     .select("id, nom");
   if (e2 || !biens) return echec;
@@ -420,27 +434,27 @@ export async function chargerExempleKaya(): Promise<{ erreur?: string }> {
   const { data: locs, error: e3 } = await supabase
     .from("locataires")
     .insert([
-      { nom_complet: "Ibrahim Traoré", telephone: "+2250700000001" },
-      { nom_complet: "Mariam Koné", telephone: "+2250700000002" },
-      { nom_complet: "Jean-Marc Kouassi", telephone: "+2250700000003" },
-      { nom_complet: "Fatou Bamba", telephone: "+2250700000004" },
-      { nom_complet: "Ebène Conseil", telephone: "+2250700000005" },
-      { nom_complet: "Awa Ouattara", telephone: "+2250700000006" },
-      { nom_complet: "Didier N'Guessan", telephone: "+2250700000007" },
+      { nom_complet: "Héritier Kalala", telephone: "+243810000001" },
+      { nom_complet: "Grâce Mbuyi", telephone: "+243810000002" },
+      { nom_complet: "Joël Tshibanda", telephone: "+243810000003" },
+      { nom_complet: "Divine Nsimba", telephone: "+243810000004" },
+      { nom_complet: "Kin Logistique SARL", telephone: "+243810000005" },
+      { nom_complet: "Sarah Lukusa", telephone: "+243810000006" },
+      { nom_complet: "Patience Mwamba", telephone: "+243810000007" },
     ])
     .select("id, nom_complet");
   if (e3 || !locs) return echec;
   const loc = (nom: string) => locs.find((l) => l.nom_complet === nom)!.id;
 
   const debutAncien = decalerMois(mois0, -14);
-  const baux = [
-    { b: "Résidence Les Palmiers, appt A3", l: "Ibrahim Traoré", loyer: 250000, jour: 5 },
-    { b: "Villa Riviera 3", l: "Mariam Koné", loyer: 450000, jour: 5 },
-    { b: "Studio Zone 4", l: "Jean-Marc Kouassi", loyer: 75000, jour: 5 },
-    { b: "Appartement 8e tranche", l: "Fatou Bamba", loyer: 180000, jour: 28 },
-    { b: "Bureau rue du Commerce", l: "Ebène Conseil", loyer: 350000, jour: 5 },
-    { b: "Magasin Anoumabo", l: "Awa Ouattara", loyer: 120000, jour: 10 },
-    { b: "Duplex Palmeraie", l: "Didier N'Guessan", loyer: 400000, jour: 20 },
+  const baux: { b: string; l: string; loyer: number; jour: number; devise: "USD" | "CDF"; garantie: number }[] = [
+    { b: "Résidence du Fleuve, appt 3B", l: "Héritier Kalala", loyer: 650, jour: 5, devise: "USD", garantie: 1950 },
+    { b: "Villa Ma Campagne", l: "Grâce Mbuyi", loyer: 1500, jour: 5, devise: "USD", garantie: 4500 },
+    { b: "Studio Lemba Super", l: "Joël Tshibanda", loyer: 250, jour: 5, devise: "USD", garantie: 2500 },
+    { b: "Appartement 7e rue", l: "Divine Nsimba", loyer: 400, jour: 28, devise: "USD", garantie: 1200 },
+    { b: "Bureau boulevard du 30 Juin", l: "Kin Logistique SARL", loyer: 1200, jour: 5, devise: "USD", garantie: 7200 },
+    { b: "Magasin Kintambo Magasin", l: "Sarah Lukusa", loyer: 850000, jour: 10, devise: "CDF", garantie: 5100000 },
+    { b: "Villa Binza Pigeon", l: "Patience Mwamba", loyer: 1100, jour: 20, devise: "USD", garantie: 3300 },
   ];
   const { error: e4 } = await supabase.from("baux").insert(
     baux.map((x) => ({
@@ -449,6 +463,9 @@ export async function chargerExempleKaya(): Promise<{ erreur?: string }> {
       loyer_mensuel: x.loyer,
       jour_echeance: x.jour,
       debut: debutAncien,
+      devise: x.devise,
+      garantie_montant: x.garantie,
+      garantie_recue_le: debutAncien,
     })),
   );
   if (e4) return echec;
@@ -464,7 +481,7 @@ export async function chargerExempleKaya(): Promise<{ erreur?: string }> {
     .in("mois", [mois2, mois1, mois0]);
   if (e5 || !echeances) return echec;
 
-  const moyens: MoyenPaiement[] = ["mobile_money", "especes", "virement", "mobile_money"];
+  const moyens: MoyenPaiement[] = ["m_pesa", "orange_money", "virement", "airtel_money"];
   const jourDuMois = Number(aujourdhui().slice(8, 10));
   const paiements: { echeance_id: string; montant: number; paye_le: string; moyen: MoyenPaiement; note?: string }[] = [];
   echeances.forEach((ech, i) => {
@@ -481,20 +498,20 @@ export async function chargerExempleKaya(): Promise<{ erreur?: string }> {
     }
     // Mois en cours : 3 payés, 1 partiel, 2 en retard, 1 à venir.
     const nom = ech.locataire_nom;
-    if (nom === "Ibrahim Traoré" || nom === "Jean-Marc Kouassi" || nom === "Ebène Conseil") {
+    if (nom === "Héritier Kalala" || nom === "Joël Tshibanda" || nom === "Kin Logistique SARL") {
       const jour = Math.min(jourDuMois, 4);
       paiements.push({
         echeance_id: ech.id,
         montant: ech.montant_du,
         paye_le: `${mois0.slice(0, 8)}${String(Math.max(1, jour)).padStart(2, "0")}`,
-        moyen: nom === "Ebène Conseil" ? "virement" : "mobile_money",
+        moyen: nom === "Kin Logistique SARL" ? "virement" : "m_pesa",
       });
-    } else if (nom === "Fatou Bamba") {
+    } else if (nom === "Divine Nsimba") {
       paiements.push({
         echeance_id: ech.id,
-        montant: 100000,
+        montant: 250,
         paye_le: `${mois0.slice(0, 8)}01`,
-        moyen: "especes",
+        moyen: "orange_money",
         note: "Reste promis pour la fin du mois",
       });
     }

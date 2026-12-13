@@ -2,13 +2,14 @@ export const site = {
   nom: "Loyo",
   slogan: "Les loyers de ton agence, sous contrôle",
   description:
-    "Pour les agences qui gèrent 30 à 200 logements, Loyo montre chaque matin qui n'a pas payé, relance en un clic sur WhatsApp et envoie le rapport au propriétaire.",
-  pays: "Côte d'Ivoire",
-  devise: "FCFA",
-  /** Les abonnements Loyo se paient en dollars américains. Les loyers restent en FCFA. */
+    "Le registre des loyers des agences de Kinshasa, Lubumbashi et Kolwezi : loyers en USD et CDF, M-Pesa, Orange Money, Airtel Money, garanties tracées, relance WhatsApp et rapport en ligne pour chaque bailleur.",
+  pays: "République démocratique du Congo",
+  editeur: "Datalendo",
+  responsable: "Oscar Aksanti",
+  /** Les loyers se suivent en USD ou en CDF ; les abonnements Loyo se paient en USD. */
   deviseAbonnement: "USD",
-  contact: "[À COMPLÉTER]",
-  adresse: "[À COMPLÉTER]",
+  contact: "oscaraksanti@gmail.com",
+  adresse: "Kinshasa, République démocratique du Congo",
   plans: {
     gratuit: {
       nom: "Découverte",

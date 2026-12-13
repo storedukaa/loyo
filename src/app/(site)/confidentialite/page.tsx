@@ -42,7 +42,7 @@ export default function Confidentialite() {
         <h2>Tes droits</h2>
         <p>
           Tu peux demander l&apos;accès, la correction ou la suppression de tes données en écrivant à {site.contact}.
-          Autorité compétente en Côte d&apos;Ivoire : ARTCI. [À COMPLÉTER : déclaration éventuelle]
+          Le traitement de ces données respecte le Code du numérique de la République démocratique du Congo (2023).
         </p>
       </section>
     </PageLegale>

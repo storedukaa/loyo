@@ -14,9 +14,9 @@ export type Database = {
   public: {
     Tables: {
       baux: {
-        Row: { bien_id: string; cree_le: string; debut: string; fin: string | null; id: string; jour_echeance: number; locataire_id: string; loyer_mensuel: number; user_id: string };
-        Insert: { bien_id: string; cree_le?: string; debut: string; fin?: string | null; id?: string; jour_echeance?: number; locataire_id: string; loyer_mensuel: number; user_id?: string };
-        Update: { bien_id?: string; cree_le?: string; debut?: string; fin?: string | null; id?: string; jour_echeance?: number; locataire_id?: string; loyer_mensuel?: number; user_id?: string };
+        Row: { devise: string; garantie_montant: number | null; garantie_recue_le: string | null; garantie_retenue: number | null; garantie_motif_retenue: string | null; garantie_restituee_le: string | null; bien_id: string; cree_le: string; debut: string; fin: string | null; id: string; jour_echeance: number; locataire_id: string; loyer_mensuel: number; user_id: string };
+        Insert: { devise?: string; garantie_montant?: number | null; garantie_recue_le?: string | null; garantie_retenue?: number | null; garantie_motif_retenue?: string | null; garantie_restituee_le?: string | null; bien_id: string; cree_le?: string; debut: string; fin?: string | null; id?: string; jour_echeance?: number; locataire_id: string; loyer_mensuel: number; user_id?: string };
+        Update: { devise?: string; garantie_montant?: number | null; garantie_recue_le?: string | null; garantie_retenue?: number | null; garantie_motif_retenue?: string | null; garantie_restituee_le?: string | null; bien_id?: string; cree_le?: string; debut?: string; fin?: string | null; id?: string; jour_echeance?: number; locataire_id?: string; loyer_mensuel?: number; user_id?: string };
         Relationships: [
           { foreignKeyName: "baux_bien_id_user_id_fkey"; columns: ["bien_id", "user_id"]; isOneToOne: false; referencedRelation: "biens"; referencedColumns: ["id", "user_id"] },
           { foreignKeyName: "baux_locataire_id_user_id_fkey"; columns: ["locataire_id", "user_id"]; isOneToOne: false; referencedRelation: "locataires"; referencedColumns: ["id", "user_id"] },
@@ -31,9 +31,9 @@ export type Database = {
         ];
       };
       echeances: {
-        Row: { bail_id: string; cree_le: string; date_limite: string; id: string; mois: string; montant_du: number; user_id: string };
-        Insert: { bail_id: string; cree_le?: string; date_limite: string; id?: string; mois: string; montant_du: number; user_id?: string };
-        Update: { bail_id?: string; cree_le?: string; date_limite?: string; id?: string; mois?: string; montant_du?: number; user_id?: string };
+        Row: { devise: string; bail_id: string; cree_le: string; date_limite: string; id: string; mois: string; montant_du: number; user_id: string };
+        Insert: { devise?: string; bail_id: string; cree_le?: string; date_limite: string; id?: string; mois: string; montant_du: number; user_id?: string };
+        Update: { devise?: string; bail_id?: string; cree_le?: string; date_limite?: string; id?: string; mois?: string; montant_du?: number; user_id?: string };
         Relationships: [
           { foreignKeyName: "echeances_bail_id_user_id_fkey"; columns: ["bail_id", "user_id"]; isOneToOne: false; referencedRelation: "baux"; referencedColumns: ["id", "user_id"] },
         ];
@@ -71,7 +71,7 @@ export type Database = {
           bail_id: string | null; bien_id: string | null; bien_nom: string | null; bien_quartier: string | null;
           date_limite: string | null; id: string | null; locataire_id: string | null; locataire_nom: string | null;
           locataire_telephone: string | null; mois: string | null; montant_du: number | null; proprietaire_id: string | null;
-          proprietaire_nom: string | null; reste_du: number | null; statut: string | null; total_paye: number | null; user_id: string | null;
+          proprietaire_nom: string | null; reste_du: number | null; statut: string | null; total_paye: number | null; user_id: string | null; devise: string | null;
         };
         Relationships: Rel[];
       };
@@ -80,7 +80,7 @@ export type Database = {
       generer_echeances: { Args: { p_mois: string }; Returns: number };
       rapport_proprietaire: {
         Args: { p_jeton: string; p_mois: string };
-        Returns: { agence: string; bien: string; montant_du: number; paye: number; proprietaire: string; quartier: string; statut: string }[];
+        Returns: { agence: string; bien: string; montant_du: number; paye: number; proprietaire: string; quartier: string; statut: string; devise: string }[];
       };
     };
     Enums: { [_ in never]: never };

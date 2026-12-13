@@ -21,11 +21,25 @@ export function estStatut(v: unknown): v is Statut {
   return typeof v === "string" && v in libellesStatut;
 }
 
+/** Moyens proposés à la saisie (RDC). */
 export const moyensPaiement = {
+  m_pesa: "M-Pesa",
+  orange_money: "Orange Money",
+  airtel_money: "Airtel Money",
+  virement: "Virement",
+  especes_cdf: "Espèces en CDF",
+  especes_usd: "Espèces en USD",
+} as const;
+
+/** Tous les libellés, y compris les anciens moyens déjà enregistrés. */
+export const libellesMoyens: Record<string, string> = {
+  ...moyensPaiement,
   mobile_money: "Mobile Money",
   especes: "Espèces",
-  virement: "Virement",
-} as const;
+};
+
+/** À partir du 9 avril 2027, la BCC interdit les paiements en espèces en devises. */
+export const FIN_DOLLAR_CASH = "2027-04-09";
 
 export type MoyenPaiement = keyof typeof moyensPaiement;
 

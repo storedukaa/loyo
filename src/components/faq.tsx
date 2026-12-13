@@ -15,7 +15,15 @@ export const questions = [
   },
   {
     q: "Les locataires peuvent-ils payer en ligne ?",
-    r: "Pas encore. Loyo suit les paiements reçus en espèces, Mobile Money ou virement : tu les enregistres en deux touches. Le paiement en ligne viendra plus tard.",
+    r: "Pas encore. Loyo suit les paiements reçus par M-Pesa, Orange Money, Airtel Money, virement ou espèces : tu les enregistres en deux touches et le reçu part sur WhatsApp. Le paiement en ligne viendra ensuite.",
+  },
+  {
+    q: "Loyo garde-t-il l'argent des loyers ou des garanties ?",
+    r: "Jamais. L'argent va du locataire à l'agence, comme aujourd'hui. Loyo garde seulement la trace : qui a payé, combien, quand, comment.",
+  },
+  {
+    q: "Et si mes loyers sont en dollars et d'autres en francs congolais ?",
+    r: "Chaque bail a sa devise, USD ou CDF. Loyo ne mélange jamais les deux : les totaux sont donnés devise par devise.",
   },
   {
     q: "Y a-t-il un engagement ?",

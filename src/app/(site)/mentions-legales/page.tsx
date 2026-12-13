@@ -10,11 +10,12 @@ export default function MentionsLegales() {
       <section>
         <h2>Éditeur</h2>
         <p>
-          {site.nom}, service édité par [À COMPLÉTER : raison sociale, forme juridique, capital].<br />
+          {site.nom} est un service de {site.editeur}, fondé par {site.responsable}. Société en cours d&apos;immatriculation au
+          RCCM.<br />
           Siège : {site.adresse}<br />
-          RCCM : [À COMPLÉTER]<br />
-          Contact : {site.contact}<br />
-          Directeur de la publication : [À COMPLÉTER]
+          Contact : <a href={`mailto:${site.contact}`}>{site.contact}</a>
+          <br />
+          Directeur de la publication : {site.responsable}
         </p>
       </section>
       <section>

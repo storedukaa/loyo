@@ -10,6 +10,7 @@ export type Fenetre = {
   locataire: string | null;
   reste: number;
   du: number;
+  devise?: string | null;
   statut: Statut;
   lien?: string;
 };
@@ -117,10 +118,10 @@ export function Facade({
                 <p className="chiffres text-[15px]">
                   {active.reste > 0 ? (
                     <>
-                      Reste <span className="font-semibold">{formaterMontant(active.reste)}</span>
+                      Reste <span className="font-semibold">{formaterMontant(active.reste, active.devise ?? "USD")}</span>
                     </>
                   ) : (
-                    <>Réglé, {formaterMontant(active.du)}</>
+                    <>Réglé, {formaterMontant(active.du, active.devise ?? "USD")}</>
                   )}
                 </p>
               ) : null}

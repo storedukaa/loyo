@@ -3,13 +3,13 @@ import type { Statut } from "@/lib/statuts";
 import { IconeWhatsApp } from "./icones";
 import { BadgeStatut } from "./ui";
 
-/** Extrait réaliste de l'écran « Ce mois-ci » (données de l'exemple Kaya Immo, inventées). */
-const lignes: { locataire: string; bien: string; quartier: string; du: number; reste: number; statut: Statut; limite: string }[] = [
-  { locataire: "Mariam Koné", bien: "Villa Riviera 3", quartier: "Riviera", du: 450000, reste: 450000, statut: "en_retard", limite: "5 déc." },
-  { locataire: "Awa Ouattara", bien: "Magasin Anoumabo", quartier: "Marcory", du: 120000, reste: 120000, statut: "en_retard", limite: "10 déc." },
-  { locataire: "Fatou Bamba", bien: "Appartement 8e tranche", quartier: "Angré", du: 180000, reste: 80000, statut: "partielle", limite: "28 déc." },
-  { locataire: "Didier N'Guessan", bien: "Duplex Palmeraie", quartier: "Riviera", du: 400000, reste: 400000, statut: "a_venir", limite: "20 déc." },
-  { locataire: "Ibrahim Traoré", bien: "Les Palmiers, appt A3", quartier: "Cocody", du: 250000, reste: 0, statut: "payee", limite: "5 déc." },
+/** Extrait réaliste de l'écran « Ce mois-ci » (données de l'exemple Mbote Immo, inventées). */
+const lignes: { locataire: string; bien: string; quartier: string; du: number; reste: number; devise: string; statut: Statut; limite: string }[] = [
+  { locataire: "Grâce Mbuyi", bien: "Villa Ma Campagne", quartier: "Ngaliema", du: 1500, reste: 1500, devise: "USD", statut: "en_retard", limite: "5 déc." },
+  { locataire: "Sarah Lukusa", bien: "Magasin Kintambo", quartier: "Kintambo", du: 850000, reste: 850000, devise: "CDF", statut: "en_retard", limite: "10 déc." },
+  { locataire: "Divine Nsimba", bien: "Appartement 7e rue", quartier: "Limete", du: 400, reste: 150, devise: "USD", statut: "partielle", limite: "28 déc." },
+  { locataire: "Patience Mwamba", bien: "Villa Binza Pigeon", quartier: "Ngaliema", du: 1100, reste: 1100, devise: "USD", statut: "a_venir", limite: "20 déc." },
+  { locataire: "Héritier Kalala", bien: "Résidence du Fleuve, appt 3B", quartier: "Gombe", du: 650, reste: 0, devise: "USD", statut: "payee", limite: "5 déc." },
 ];
 
 export function RegistreDemo() {
@@ -20,21 +20,21 @@ export function RegistreDemo() {
     >
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-b border-bordure px-4 py-4 sm:px-6">
         <div>
-          <p className="text-sm text-texte-doux">Kaya Immo, Cocody</p>
+          <p className="text-sm text-texte-doux">Mbote Immo, Gombe</p>
           <p className="titre text-xl font-semibold">Décembre 2026</p>
         </div>
         <dl className="flex gap-6 text-sm sm:gap-10">
           <div>
             <dt className="text-texte-doux">Encaissé</dt>
-            <dd className="chiffres font-semibold">{formaterMontant(775000)}</dd>
+            <dd className="chiffres font-semibold">{formaterMontant(2450)}</dd>
           </div>
           <div>
             <dt className="text-texte-doux">En retard</dt>
-            <dd className="chiffres font-semibold text-danger">{formaterMontant(570000)}</dd>
+            <dd className="chiffres font-semibold text-danger">{formaterMontant(1500)} + {formaterMontant(850000, "CDF")}</dd>
           </div>
           <div className="hidden sm:block">
-            <dt className="text-texte-doux">Taux</dt>
-            <dd className="chiffres font-semibold">42&nbsp;%</dd>
+            <dt className="text-texte-doux">Réglés</dt>
+            <dd className="chiffres font-semibold">1 sur 5</dd>
           </div>
         </dl>
       </div>
@@ -59,7 +59,7 @@ export function RegistreDemo() {
                 {l.bien}
                 <span className="text-texte-doux">, {l.quartier}</span>
               </td>
-              <td className="chiffres text-right md:py-3">{l.reste ? formaterMontant(l.reste) : "Soldé"}</td>
+              <td className="chiffres text-right md:py-3">{l.reste ? formaterMontant(l.reste, l.devise) : "Soldé"}</td>
               <td className="md:py-3 md:pl-6">
                 <BadgeStatut statut={l.statut} />
               </td>

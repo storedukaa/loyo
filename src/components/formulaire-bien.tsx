@@ -35,10 +35,10 @@ export function FormulaireBien({
           defaut={bien?.type ?? "appartement"}
           options={Object.entries(typesBien).map(([valeur, libelle]) => ({ valeur, libelle }))}
         />
-        <Champ nom="quartier" libelle="Quartier" defaut={bien?.quartier} placeholder="Cocody" requis />
+        <Champ nom="quartier" libelle="Quartier" defaut={bien?.quartier} placeholder="Gombe" requis />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Champ nom="ville" libelle="Ville" defaut={bien?.ville ?? "Abidjan"} requis />
+        <Champ nom="ville" libelle="Ville" defaut={bien?.ville ?? "Kinshasa"} requis />
         <Champ nom="adresse" libelle="Adresse" defaut={bien?.adresse} placeholder="Rue, lot, repère" />
       </div>
 
@@ -66,7 +66,7 @@ export function FormulaireBien({
                 placeholder="+33 6 00 00 00 01"
                 aide="Format international, avec l'indicatif du pays."
               />
-              <Champ nom="nouveau_pays" libelle="Pays de résidence" defaut="Côte d'Ivoire" requis />
+              <Champ nom="nouveau_pays" libelle="Pays de résidence" defaut="République démocratique du Congo" requis />
             </div>
             <Champ nom="nouveau_email" libelle="E-mail" type="email" inputMode="email" />
           </>

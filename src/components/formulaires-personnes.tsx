@@ -21,8 +21,8 @@ export function FormulaireLocataire({ locataire }: { locataire?: { id: string; n
         type="tel"
         inputMode="tel"
         defaut={locataire?.telephone}
-        placeholder="+225 07 00 00 00 01"
-        aide="Format international. « 07 00 00 00 01 » est compris comme un numéro ivoirien."
+        placeholder="+243 812 345 678"
+        aide="Format international. « 081 234 5678 » est compris comme un numéro congolais."
         requis
       />
       <div className="flex flex-wrap gap-2">
@@ -54,7 +54,7 @@ export function FormulaireProprietaire({
           placeholder="+33 6 00 00 00 01"
           aide="Format international, pour lui envoyer son rapport."
         />
-        <Champ nom="pays" libelle="Pays de résidence" defaut={proprietaire?.pays ?? "Côte d'Ivoire"} requis />
+        <Champ nom="pays" libelle="Pays de résidence" defaut={proprietaire?.pays ?? "République démocratique du Congo"} requis />
       </div>
       <Champ nom="email" libelle="E-mail" type="email" inputMode="email" defaut={proprietaire?.email} />
       <div className="flex flex-wrap gap-2">

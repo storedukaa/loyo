@@ -15,7 +15,7 @@ export default async function PageBiens() {
   const [{ data: biens }, { data: echeances }] = await Promise.all([
     supabase
       .from("biens")
-      .select("id, nom, quartier, type, proprietaires(nom_complet), baux(id, loyer_mensuel, fin, locataires(nom_complet))")
+      .select("id, nom, quartier, type, proprietaires(nom_complet), baux(id, loyer_mensuel, devise, fin, locataires(nom_complet))")
       .order("quartier")
       .order("nom"),
     supabase.from("vue_echeances").select("bien_id, statut").eq("mois", mois),
@@ -71,13 +71,13 @@ export default async function PageBiens() {
                       <span className="lg:hidden">Propriétaire : </span>
                       {b.proprietaires?.nom_complet}
                     </p>
-                    <p className="chiffres text-right text-sm lg:hidden">{bail ? formaterMontant(bail.loyer_mensuel) : "—"}</p>
+                    <p className="chiffres text-right text-sm lg:hidden">{bail ? formaterMontant(bail.loyer_mensuel, bail.devise) : "—"}</p>
                     <p className="truncate text-sm text-texte-doux lg:text-texte">
                       <span className="lg:hidden">Locataire : </span>
                       {bail?.locataires?.nom_complet ?? "Aucun"}
                     </p>
                     <p className="chiffres hidden text-right text-sm lg:block">
-                      {bail ? formaterMontant(bail.loyer_mensuel) : "—"}
+                      {bail ? formaterMontant(bail.loyer_mensuel, bail.devise) : "—"}
                     </p>
                   </Link>
                 </li>

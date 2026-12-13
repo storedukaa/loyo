@@ -27,7 +27,7 @@ export default function LayoutSite({ children }: LayoutProps<"/">) {
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:grid-cols-[2fr_1fr_1fr] sm:px-6">
           <div>
             <Logo />
-            <p className="mt-3 max-w-xs text-texte-doux">{site.slogan}. Fait pour les agences d&apos;Abidjan, de Douala et de Kinshasa.</p>
+            <p className="mt-3 max-w-xs text-texte-doux">{site.slogan}. Fait pour les agences de Kinshasa, Lubumbashi et Kolwezi.</p>
           </div>
           <div>
             <p className="font-medium">Produit</p>

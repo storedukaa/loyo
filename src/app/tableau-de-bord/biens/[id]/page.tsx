@@ -19,13 +19,13 @@ export default async function PageBien({ params }: PageProps<"/tableau-de-bord/b
     supabase
       .from("biens")
       .select(
-        "id, nom, type, quartier, ville, adresse, proprietaires(id, nom_complet, telephone, pays), baux(id, loyer_mensuel, jour_echeance, debut, fin, locataires(nom_complet, telephone))",
+        "id, nom, type, quartier, ville, adresse, proprietaires(id, nom_complet, telephone, pays), baux(id, loyer_mensuel, jour_echeance, debut, fin, devise, garantie_montant, garantie_recue_le, garantie_restituee_le, locataires(nom_complet, telephone))",
       )
       .eq("id", id)
       .maybeSingle(),
     supabase
       .from("vue_echeances")
-      .select("id, mois, montant_du, total_paye, reste_du, statut, locataire_nom")
+      .select("id, mois, montant_du, total_paye, reste_du, statut, locataire_nom, devise")
       .eq("bien_id", id)
       .order("mois", { ascending: false })
       .limit(24),
@@ -64,7 +64,7 @@ export default async function PageBien({ params }: PageProps<"/tableau-de-bord/b
               <dl className="mt-4 grid grid-cols-3 gap-3 text-sm">
                 <div>
                   <dt className="text-texte-doux">Loyer</dt>
-                  <dd className="chiffres font-medium">{formaterMontant(bail.loyer_mensuel)}</dd>
+                  <dd className="chiffres font-medium">{formaterMontant(bail.loyer_mensuel, bail.devise)}</dd>
                 </div>
                 <div>
                   <dt className="text-texte-doux">Échéance</dt>
@@ -75,6 +75,14 @@ export default async function PageBien({ params }: PageProps<"/tableau-de-bord/b
                   <dd className="font-medium">{formaterDate(bail.debut, true)}</dd>
                 </div>
               </dl>
+              <Garantie
+                montant={bail.garantie_montant}
+                loyer={bail.loyer_mensuel}
+                devise={bail.devise}
+                recueLe={bail.garantie_recue_le}
+                restitueeLe={bail.garantie_restituee_le}
+                commercial={bien.type === "magasin" || bien.type === "bureau"}
+              />
               <div className="mt-4">
                 <BoutonConfirmer
                   action={terminer}
@@ -121,11 +129,11 @@ export default async function PageBien({ params }: PageProps<"/tableau-de-bord/b
                 <div className="sm:order-last">{estStatut(h.statut) ? <BadgeStatut statut={h.statut} /> : null}</div>
                 <p className="chiffres text-sm">
                   <span className="text-texte-doux">Dû </span>
-                  {formaterMontant(h.montant_du)}
+                  {formaterMontant(h.montant_du, h.devise)}
                 </p>
                 <p className="chiffres text-right text-sm sm:text-left">
                   <span className="text-texte-doux">Payé </span>
-                  {formaterMontant(h.total_paye)}
+                  {formaterMontant(h.total_paye, h.devise)}
                 </p>
               </li>
             ))}
@@ -146,7 +154,7 @@ export default async function PageBien({ params }: PageProps<"/tableau-de-bord/b
                   {" "}
                   du {formaterDate(b.debut, true)} au {formaterDate(b.fin ?? "", true)}, loyer de{" "}
                 </span>
-                <span className="chiffres">{formaterMontant(b.loyer_mensuel)}</span>
+                <span className="chiffres">{formaterMontant(b.loyer_mensuel, b.devise)}</span>
               </p>
             ))}
           </Carte>
@@ -162,5 +170,44 @@ export default async function PageBien({ params }: PageProps<"/tableau-de-bord/b
         </BoutonConfirmer>
       </div>
     </>
+  );
+}
+
+/** Registre de garantie : montant, nombre de mois, plafond légal (3 mois logement, 6 mois commercial). */
+function Garantie({
+  montant,
+  loyer,
+  devise,
+  recueLe,
+  restitueeLe,
+  commercial,
+}: {
+  montant: number | null;
+  loyer: number;
+  devise: string;
+  recueLe: string | null;
+  restitueeLe: string | null;
+  commercial: boolean;
+}) {
+  if (montant === null) {
+    return <p className="mt-4 text-sm text-texte-doux">Aucune garantie locative enregistrée pour ce bail.</p>;
+  }
+  const mois = loyer > 0 ? Math.round((montant / loyer) * 10) / 10 : 0;
+  const plafond = commercial ? 6 : 3;
+  const depasse = mois > plafond;
+  return (
+    <div className={`mt-4 rounded-md border p-3 text-sm ${depasse ? "border-alerte bg-alerte-doux" : "border-bordure bg-fond"}`}>
+      <p>
+        <span className="font-medium">Garantie locative : </span>
+        <span className="chiffres">{formaterMontant(montant, devise)}</span>, soit {String(mois).replace(".", ",")} mois de loyer
+        {recueLe ? `, reçue le ${formaterDate(recueLe, true)}` : ""}.
+      </p>
+      {restitueeLe ? <p className="mt-1 text-texte-doux">Restituée le {formaterDate(restitueeLe, true)}.</p> : null}
+      {depasse ? (
+        <p className="mt-1 text-alerte">
+          La loi fixe la garantie à {plafond} mois pour un {commercial ? "local commercial" : "logement"}. Ce bail la dépasse.
+        </p>
+      ) : null}
+    </div>
   );
 }

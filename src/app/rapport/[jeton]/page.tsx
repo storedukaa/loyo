@@ -4,7 +4,7 @@ import { Facade } from "@/components/facade";
 import { Logo } from "@/components/logo";
 import { SelecteurMois } from "@/components/selecteur-mois";
 import { BadgeStatut, Carte } from "@/components/ui";
-import { formaterMois, formaterMontant, lireMois } from "@/lib/format";
+import { formaterMois, formaterMontant, formaterTotaux, lireMois, totauxParDevise } from "@/lib/format";
 import { estStatut, ordreStatut, type Statut } from "@/lib/statuts";
 import { creerClientAnonyme } from "@/lib/supabase/anonyme";
 
@@ -27,8 +27,8 @@ export default async function PageRapport({ params, searchParams }: PageProps<"/
   const lignes = data
     .map((l) => ({ ...l, statut: (estStatut(l.statut) ? l.statut : "a_venir") as Statut }))
     .sort((a, b) => ordreStatut[a.statut] - ordreStatut[b.statut] || a.bien.localeCompare(b.bien));
-  const du = lignes.reduce((s, l) => s + l.montant_du, 0);
-  const paye = lignes.reduce((s, l) => s + l.paye, 0);
+  const du = totauxParDevise(lignes.filter((l) => l.statut !== "libre"), (l) => l.devise, (l) => l.montant_du);
+  const paye = totauxParDevise(lignes.filter((l) => l.statut !== "libre"), (l) => l.devise, (l) => l.paye);
   const { proprietaire, agence } = lignes[0];
 
   return (
@@ -49,11 +49,11 @@ export default async function PageRapport({ params, searchParams }: PageProps<"/
       <dl className="mt-6 grid grid-cols-2 overflow-hidden rounded-lg border border-bordure bg-surface">
         <div className="border-r border-bordure p-4">
           <dt className="text-xs font-medium text-texte-doux">Total dû</dt>
-          <dd className="chiffres mt-1 text-xl font-semibold tracking-tight">{formaterMontant(du)}</dd>
+          <dd className="chiffres mt-1 text-xl font-semibold tracking-tight">{formaterTotaux(du)}</dd>
         </div>
         <div className="p-4">
           <dt className="text-xs font-medium text-texte-doux">Total encaissé</dt>
-          <dd className="chiffres mt-1 text-xl font-semibold tracking-tight">{formaterMontant(paye)}</dd>
+          <dd className="chiffres mt-1 text-xl font-semibold tracking-tight">{formaterTotaux(paye)}</dd>
         </div>
       </dl>
 
@@ -65,6 +65,7 @@ export default async function PageRapport({ params, searchParams }: PageProps<"/
             locataire: null,
             du: l.montant_du,
             reste: Math.max(l.montant_du - l.paye, 0),
+            devise: l.devise,
             statut: l.statut,
           }))}
           enseigne={agence ?? "Vos biens"}
@@ -85,7 +86,7 @@ export default async function PageRapport({ params, searchParams }: PageProps<"/
               </div>
               {l.statut !== "libre" ? (
                 <p className="chiffres col-span-2 text-sm text-texte-doux">
-                  Payé {formaterMontant(l.paye)} sur {formaterMontant(l.montant_du)}
+                  Payé {formaterMontant(l.paye, l.devise)} sur {formaterMontant(l.montant_du, l.devise)}
                 </p>
               ) : null}
             </li>

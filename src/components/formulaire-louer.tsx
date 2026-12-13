@@ -15,6 +15,7 @@ export function FormulaireLouer({
   aujourdhui: string;
 }) {
   const [choix, setChoix] = useState(locataires.length ? "" : "nouveau");
+  const [devise, setDevise] = useState("USD");
   return (
     <Formulaire action={mettreEnLocation}>
       <input type="hidden" name="bien_id" value={bienId} />
@@ -33,21 +34,33 @@ export function FormulaireLouer({
         />
         {choix === "nouveau" ? (
           <div className="grid gap-4 sm:grid-cols-2">
-            <Champ nom="nouveau_nom_complet" libelle="Nom complet" placeholder="Mariam Koné" requis />
+            <Champ nom="nouveau_nom_complet" libelle="Nom complet" placeholder="Grâce Mbuyi" requis />
             <Champ
               nom="nouveau_telephone"
               libelle="Téléphone WhatsApp"
               type="tel"
               inputMode="tel"
-              placeholder="+225 07 00 00 00 01"
+              placeholder="+243 812 345 678"
               aide="Sert pour la relance WhatsApp."
               requis
             />
           </div>
         ) : null}
       </fieldset>
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Champ nom="loyer_mensuel" libelle="Loyer mensuel (FCFA)" inputMode="numeric" placeholder="150 000" requis />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Choix
+          nom="devise"
+          libelle="Devise du loyer"
+          defaut="USD"
+          onChange={setDevise}
+          options={[
+            { valeur: "USD", libelle: "Dollars (USD)" },
+            { valeur: "CDF", libelle: "Francs congolais (CDF)" },
+          ]}
+        />
+        <Champ nom="loyer_mensuel" libelle={`Loyer mensuel (${devise})`} inputMode="numeric" placeholder={devise === "USD" ? "450" : "1 250 000"} requis />
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
         <Champ
           nom="jour_echeance"
           libelle="Jour d'échéance"
@@ -61,6 +74,17 @@ export function FormulaireLouer({
         />
         <Champ nom="debut" libelle="Début du bail" type="date" defaut={aujourdhui} requis />
       </div>
+      <fieldset className="flex flex-col gap-4 rounded-lg border border-bordure p-4">
+        <legend className="px-1 text-sm font-medium">Garantie locative</legend>
+        <p className="text-sm text-texte-doux">
+          La loi la fixe à 3 mois de loyer pour un logement et 6 mois pour un local commercial. Loyo la garde en mémoire jusqu&apos;à sa
+          restitution.
+        </p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Champ nom="garantie_montant" libelle={`Montant reçu (${devise})`} inputMode="numeric" placeholder={devise === "USD" ? "1 350" : "3 750 000"} />
+          <Champ nom="garantie_recue_le" libelle="Reçue le" type="date" defaut={aujourdhui} />
+        </div>
+      </fieldset>
       <div className="flex flex-wrap gap-2">
         <BoutonEnvoi enCours="Création du bail…">Mettre en location</BoutonEnvoi>
         <LienBouton href={`/tableau-de-bord/biens/${bienId}`} variante="discret">

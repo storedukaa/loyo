@@ -42,13 +42,13 @@ export function lireTexte(
 }
 
 /**
- * Téléphone au format international (+225…).
- * Accepte « 07 00 00 00 01 » (10 chiffres ivoiriens), « 00225… » ou « +225… ».
+ * Téléphone au format international (+243…).
+ * Accepte « 081 234 5678 » (numéro congolais à 10 chiffres), « 00243… » ou « +243… ».
  */
 export function normaliserTelephone(v: string): string | null {
   let t = v.replace(/[\s.\-()]/g, "");
   if (t.startsWith("00")) t = `+${t.slice(2)}`;
-  if (/^0\d{9}$/.test(t)) t = `+225${t}`;
+  if (/^0\d{9}$/.test(t)) t = `+243${t.slice(1)}`;
   return /^\+[1-9]\d{7,14}$/.test(t) ? t : null;
 }
 
@@ -64,7 +64,7 @@ export function lireTelephone(
     return null;
   }
   const t = normaliserTelephone(v);
-  if (!t) e.ajouter(nom, "Téléphone : écris-le au format international, par exemple +225 07 00 00 00 01.");
+  if (!t) e.ajouter(nom, "Téléphone : écris-le au format international, par exemple +243 812 345 678.");
   return t;
 }
 
@@ -78,7 +78,7 @@ export function lireEmail(form: FormData, nom: string, e: ErreursChamps, o: { re
   return v;
 }
 
-/** Montant entier en FCFA. Accepte « 150 000 ». */
+/** Montant entier (USD ou CDF), sans centimes. Accepte « 150 000 ». */
 export function lireMontant(form: FormData, nom: string, e: ErreursChamps, libelle: string): number | null {
   const v = brut(form, nom).replace(/[\s  .]/g, "").replace(/fcfa$/i, "");
   if (!v) {
@@ -86,7 +86,7 @@ export function lireMontant(form: FormData, nom: string, e: ErreursChamps, libel
     return null;
   }
   if (!/^\d+$/.test(v)) {
-    e.ajouter(nom, `${libelle} : un nombre entier en FCFA, sans centimes.`);
+    e.ajouter(nom, `${libelle} : un nombre entier, sans centimes.`);
     return null;
   }
   const n = Number(v);

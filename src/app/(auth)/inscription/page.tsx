@@ -15,7 +15,7 @@ export default function PageInscription() {
         Gratuit jusqu&apos;à {site.plans.gratuit.limiteBiens} biens. Sans carte, sans engagement.
       </p>
       <Formulaire action={inscrire}>
-        <Champ nom="nom_agence" libelle="Nom de l'agence" placeholder="Kaya Immo" autoComplete="organization" requis />
+        <Champ nom="nom_agence" libelle="Nom de l'agence" placeholder="Mbote Immo" autoComplete="organization" requis />
         <Champ nom="email" libelle="E-mail" type="email" inputMode="email" autoComplete="email" requis />
         <Champ
           nom="mot_de_passe"

@@ -1,9 +1,33 @@
 const nombre = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
 
-/** 150000 → « 150 000 FCFA » (espaces insécables). */
-export function formaterMontant(montant: number | null | undefined): string {
+export const DEVISES = { USD: "USD", CDF: "CDF", XOF: "FCFA" } as const;
+export type Devise = keyof typeof DEVISES;
+
+export function estDevise(v: unknown): v is Devise {
+  return typeof v === "string" && v in DEVISES;
+}
+
+/** 450 → « 450 USD », 1250000 + CDF → « 1 250 000 CDF » (espaces insécables). */
+export function formaterMontant(montant: number | null | undefined, devise: string | null = "USD"): string {
   const n = Math.round(montant ?? 0);
-  return `${nombre.format(n).replace(/\s/g, " ")} FCFA`;
+  const code = estDevise(devise) ? DEVISES[devise] : "USD";
+  return `${nombre.format(n).replace(/\s/g, "\u202f")}\u00a0${code}`;
+}
+
+/** Additionne des montants devise par devise (on ne mélange jamais USD et CDF). */
+export function totauxParDevise<T>(lignes: T[], devise: (l: T) => string | null, montant: (l: T) => number): Map<string, number> {
+  const m = new Map<string, number>();
+  for (const l of lignes) {
+    const d = devise(l) ?? "USD";
+    m.set(d, (m.get(d) ?? 0) + montant(l));
+  }
+  return m;
+}
+
+/** « 1 200 USD + 450 000 CDF », ou « 0 USD » si vide. */
+export function formaterTotaux(totaux: Map<string, number>): string {
+  const parties = [...totaux.entries()].filter(([, v]) => v !== 0).map(([d, v]) => formaterMontant(v, d));
+  return parties.length ? parties.join(" + ") : formaterMontant(0, [...totaux.keys()][0] ?? "USD");
 }
 
 /** Nombre seul, sans devise. */
@@ -39,7 +63,7 @@ export function formaterDate(iso: string, avecAnnee = false): string {
   return avecAnnee ? `${j} ${MOIS_COURTS[m - 1]} ${a}` : `${j} ${MOIS_COURTS[m - 1]}`;
 }
 
-/** Date du jour à Abidjan (UTC), au format ISO. */
+/** Date du jour (UTC, proche de l'heure de Kinshasa), au format ISO. */
 export function aujourdhui(): string {
   return new Date().toISOString().slice(0, 10);
 }
@@ -73,9 +97,13 @@ export function cleMois(iso: string): string {
   return iso.slice(0, 7);
 }
 
-/** « +2250700000001 » → « +225 07 00 00 00 01 » */
+/** « +243812345678 » → « +243 812 345 678 », « +2250700000001 » → « +225 07 00 00 00 01 » */
 export function formaterTelephone(tel: string | null | undefined): string {
   if (!tel) return "";
+  if (tel.startsWith("+243") && tel.length === 13) {
+    const r = tel.slice(4);
+    return `+243 ${r.slice(0, 3)} ${r.slice(3, 6)} ${r.slice(6)}`;
+  }
   if (tel.startsWith("+225") && tel.length === 14) {
     const r = tel.slice(4);
     return `+225 ${r.replace(/(\d{2})(?=\d)/g, "$1 ")}`;
