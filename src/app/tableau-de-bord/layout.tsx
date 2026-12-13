@@ -60,7 +60,7 @@ export default async function LayoutEspace({ children }: LayoutProps<"/tableau-d
             </form>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-6 pb-28 sm:px-6 md:pt-10 md:pb-12">{children}</main>
+        <main id="contenu" className="mx-auto w-full max-w-5xl flex-1 px-4 pt-6 pb-28 sm:px-6 md:pt-10 md:pb-12">{children}</main>
       </div>
       <NavOnglets />
     </div>

@@ -36,7 +36,7 @@ export default async function PageRapport({ params, searchParams }: PageProps<"/
   const { proprietaire, agence } = lignes[0];
 
   return (
-    <div className="mx-auto w-full max-w-2xl flex-1 px-4 py-8 sm:py-12">
+    <main id="contenu" className="mx-auto w-full max-w-2xl flex-1 px-4 py-8 sm:py-12">
       <header className="mb-8 flex items-center justify-between gap-4">
         <p className="text-sm text-texte-doux">{agence ?? "Votre agence"}</p>
         <Logo taille={20} />
@@ -137,7 +137,7 @@ export default async function PageRapport({ params, searchParams }: PageProps<"/
           Loyo
         </Link>
       </p>
-    </div>
+    </main>
   );
 }
 

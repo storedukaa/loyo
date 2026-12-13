@@ -27,7 +27,7 @@ export function FormulaireBien({
   return (
     <Formulaire action={bien ? modifierBien : creerBien}>
       {bien ? <input type="hidden" name="id" value={bien.id} /> : null}
-      <Champ nom="nom" libelle="Nom du bien" defaut={bien?.nom} placeholder="Résidence Les Palmiers, appt A3" requis />
+      <Champ nom="nom" libelle="Nom du bien" defaut={bien?.nom} placeholder="Résidence du Fleuve, appt 3B" requis />
       <div className="grid gap-4 sm:grid-cols-2">
         <Choix
           nom="type"
@@ -56,14 +56,14 @@ export function FormulaireBien({
         />
         {choix === "nouveau" ? (
           <>
-            <Champ nom="nouveau_nom_complet" libelle="Nom complet" placeholder="Aminata Diabaté" requis />
+            <Champ nom="nouveau_nom_complet" libelle="Nom complet" placeholder="Jean-Pierre Mukendi" requis />
             <div className="grid gap-4 sm:grid-cols-2">
               <Champ
                 nom="nouveau_telephone"
                 libelle="Téléphone WhatsApp"
                 type="tel"
                 inputMode="tel"
-                placeholder="+33 6 00 00 00 01"
+                placeholder="+32 470 12 34 56"
                 aide="Format international, avec l'indicatif du pays."
               />
               <Champ nom="nouveau_pays" libelle="Pays de résidence" defaut="République démocratique du Congo" requis />

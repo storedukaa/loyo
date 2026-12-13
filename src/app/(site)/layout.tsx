@@ -22,7 +22,7 @@ export default function LayoutSite({ children }: LayoutProps<"/">) {
           </nav>
         </div>
       </header>
-      <main className="flex-1">{children}</main>
+      <main id="contenu" className="flex-1">{children}</main>
       <footer className="border-t border-bordure">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:grid-cols-[2fr_1fr_1fr] sm:px-6">
           <div>

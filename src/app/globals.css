@@ -53,6 +53,18 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Pas de délai de double-tap sur les boutons et liens (téléphones). */
+a,
+button,
+summary,
+label,
+input,
+select,
+textarea {
+  touch-action: manipulation;
 }
 
 body {
@@ -68,6 +80,31 @@ h3,
   font-family: var(--font-titre), var(--font-texte), system-ui, sans-serif;
   font-optical-sizing: auto;
   letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+[id] {
+  scroll-margin-top: 5rem;
+}
+
+/* Lien d'évitement : visible seulement au clavier. */
+.lien-evitement {
+  position: absolute;
+  left: 0.75rem;
+  top: -4rem;
+  z-index: 50;
+  border-radius: 0.375rem;
+  background: var(--accent);
+  color: var(--sur-accent);
+  padding: 0.75rem 1rem;
+  font-weight: 500;
+}
+.lien-evitement:focus-visible {
+  top: 0.75rem;
 }
 
 /* Chiffres alignés pour tous les montants */

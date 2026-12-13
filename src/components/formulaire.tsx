@@ -87,6 +87,7 @@ export function Champ({
         required={requis}
         inputMode={inputMode}
         autoComplete={autoComplete}
+        spellCheck={type === "email" || type === "password" ? false : undefined}
         min={min}
         max={max}
         aria-invalid={erreur ? true : undefined}

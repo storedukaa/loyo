@@ -12,7 +12,7 @@ export default function LayoutAuth({ children }: LayoutProps<"/">) {
         <Link href="/" className="mb-8 flex min-h-11 items-center rounded-md" aria-label="Loyo, retour à l'accueil">
           <Logo taille={28} />
         </Link>
-        <main className="w-full max-w-sm">{children}</main>
+        <main id="contenu" className="w-full max-w-sm">{children}</main>
       </div>
       <aside className="relative hidden border-l border-bordure bg-accent-doux lg:block" aria-label="Aperçu de Loyo">
         {photo ? (

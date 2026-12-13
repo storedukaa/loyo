@@ -17,7 +17,12 @@ export const viewport: Viewport = { themeColor: "#f5f6f3", colorScheme: "light" 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="fr" className={`${titre.variable} ${texte.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <a href="#contenu" className="lien-evitement">
+          Aller au contenu
+        </a>
+        {children}
+      </body>
     </html>
   );
 }
