@@ -12,7 +12,7 @@ export default function Conditions() {
         <h2>Le service</h2>
         <p>
           {site.nom} aide les agences immobilières à suivre les loyers, relancer les locataires et informer les
-          propriétaires. Un compte correspond à une agence.
+          bailleurs. Un compte correspond à une agence.
         </p>
       </section>
       <section>

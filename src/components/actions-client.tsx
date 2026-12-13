@@ -66,3 +66,12 @@ export function BoutonCopier({ texte, libelle = "Copier le lien du rapport" }: {
     </button>
   );
 }
+
+/** Ouvre la fenêtre d'impression (ou d'enregistrement en PDF) du navigateur. */
+export function BoutonImprimer({ libelle = "Imprimer ou enregistrer en PDF" }: { libelle?: string }) {
+  return (
+    <button type="button" className={styleBouton.secondaire} onClick={() => window.print()}>
+      {libelle}
+    </button>
+  );
+}

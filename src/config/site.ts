@@ -20,7 +20,7 @@ export const site = {
         "Jusqu'à 5 biens",
         "Tableau des loyers du mois",
         "Relance WhatsApp en un clic",
-        "Rapport en ligne pour chaque propriétaire",
+        "Rapport en ligne pour chaque bailleur",
       ],
     },
     pro: {

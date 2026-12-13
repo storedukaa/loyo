@@ -10,7 +10,7 @@ export const questions = [
     r: "Non. Le bouton « Relancer » ouvre WhatsApp sur ton téléphone avec le message déjà écrit. Tu le relis et tu l'envoies toi-même, depuis ton numéro. Rien ne part sans toi.",
   },
   {
-    q: "Le propriétaire doit-il créer un compte ?",
+    q: "Le bailleur doit-il créer un compte ?",
     r: "Non. Il reçoit un lien secret qui montre seulement ses biens et l'état de leurs loyers. Si le lien circule trop, tu en génères un nouveau en un clic et l'ancien cesse de marcher.",
   },
   {

@@ -52,3 +52,15 @@ export const typesBien = {
 } as const;
 
 export type TypeBien = keyof typeof typesBien;
+
+export const categoriesDepense = {
+  eau: "Eau (Regideso)",
+  electricite: "Électricité (SNEL)",
+  groupe: "Groupe électrogène, carburant",
+  gardiennage: "Gardiennage",
+  reparation: "Réparation, entretien",
+  taxe: "Impôt, taxe",
+  autre: "Autre",
+} as const;
+
+export type CategorieDepense = keyof typeof categoriesDepense;

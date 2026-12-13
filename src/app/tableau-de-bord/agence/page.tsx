@@ -9,13 +9,13 @@ export const metadata: Metadata = { title: "Mon agence" };
 
 export default async function PageAgence() {
   const { user } = await exigerUtilisateur();
-  const { nomAgence, plan } = await lireProfil();
+  const { nomAgence, plan, telephone, adresse, ville } = await lireProfil();
   const p = planDe(plan);
   return (
     <div className="max-w-xl">
       <EnTetePage titre="Mon agence" description={user.email ?? undefined} />
       <Carte className="p-4 sm:p-6">
-        <FormulaireAgence nomAgence={nomAgence} />
+        <FormulaireAgence nomAgence={nomAgence} telephone={telephone} adresse={adresse} ville={ville} />
       </Carte>
       <Carte className="mt-4 p-4 sm:p-6">
         <h2 className="text-sm font-medium text-texte-doux">Plan actuel</h2>

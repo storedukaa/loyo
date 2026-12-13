@@ -34,11 +34,20 @@ export function FormulaireEncaisser({
           ))}
         </div>
       </fieldset>
-      <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+      <div className="grid gap-3 sm:grid-cols-3">
         <Champ nom="montant" libelle={`Montant (${code})`} inputMode="numeric" defaut={reste} aide="Un paiement partiel est possible." requis />
         <Champ nom="paye_le" libelle="Payé le" type="date" defaut={aujourdhui} max={aujourdhui} requis />
-        <BoutonEnvoi enCours="Enregistrement…">Enregistrer</BoutonEnvoi>
+        <Champ
+          nom="taux_cdf"
+          libelle="Taux du jour"
+          inputMode="numeric"
+          placeholder="2 850"
+          aide="Francs congolais pour 1 USD. Il figure sur la quittance."
+        />
       </div>
+      <BoutonEnvoi enCours="Enregistrement…" className="self-start">
+        Enregistrer l&apos;encaissement
+      </BoutonEnvoi>
     </Formulaire>
   );
 }

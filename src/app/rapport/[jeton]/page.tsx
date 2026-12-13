@@ -21,7 +21,11 @@ export default async function PageRapport({ params, searchParams }: PageProps<"/
   const mois = lireMois((await searchParams).mois);
 
   if (!JETON.test(jeton)) return <LienInvalide />;
-  const { data, error } = await creerClientAnonyme().rpc("rapport_proprietaire", { p_jeton: jeton, p_mois: mois });
+  const client = creerClientAnonyme();
+  const [{ data, error }, { data: reversement }] = await Promise.all([
+    client.rpc("rapport_proprietaire", { p_jeton: jeton, p_mois: mois }),
+    client.rpc("reversement_proprietaire", { p_jeton: jeton, p_mois: mois }),
+  ]);
   if (error || !data || data.length === 0) return <LienInvalide />;
 
   const lignes = data
@@ -94,11 +98,41 @@ export default async function PageRapport({ params, searchParams }: PageProps<"/
         </ul>
       </Carte>
 
+      <h2 className="mt-8 text-base font-semibold">Votre reversement de {formaterMois(mois)}</h2>
+      {reversement?.length ? (
+        <Carte className="mt-3 divide-y divide-bordure">
+          {reversement.map((r) => (
+            <dl key={r.devise} className="chiffres px-4 py-3 text-sm">
+              <div className="flex justify-between gap-4 py-0.5">
+                <dt className="text-texte-doux">Loyers encaissés</dt>
+                <dd>{formaterMontant(r.encaisse, r.devise)}</dd>
+              </div>
+              <div className="flex justify-between gap-4 py-0.5">
+                <dt className="text-texte-doux">
+                  Commission de l&apos;agence ({String(Number(r.commission_pct)).replace(".", ",")} %)
+                </dt>
+                <dd>− {formaterMontant(r.commission, r.devise)}</dd>
+              </div>
+              <div className="flex justify-between gap-4 py-0.5">
+                <dt className="text-texte-doux">Charges payées pour vos biens</dt>
+                <dd>− {formaterMontant(r.charges, r.devise)}</dd>
+              </div>
+              <div className="mt-1 flex justify-between gap-4 border-t border-bordure pt-2 font-semibold">
+                <dt>À vous reverser</dt>
+                <dd>{formaterMontant(r.a_reverser, r.devise)}</dd>
+              </div>
+            </dl>
+          ))}
+        </Carte>
+      ) : (
+        <p className="mt-2 text-sm text-texte-doux">Aucun loyer encaissé ce mois-ci pour le moment.</p>
+      )}
+
       <p className="mt-8 text-xs text-texte-doux">
         Ce rapport est mis à jour en temps réel par {agence ?? "votre agence"}. Ce lien est personnel : ne le partagez pas.
       </p>
       <p className="ne-pas-imprimer mt-2 text-xs text-texte-doux">
-        Propulsé par{" "}
+        Suivi avec{" "}
         <Link href="/" className="underline">
           Loyo
         </Link>

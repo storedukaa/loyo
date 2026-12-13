@@ -3,18 +3,34 @@ import Link from "next/link";
 import { BoutonConfirmer } from "@/components/actions-client";
 import { Carte, EnTetePage, EtatVide, LienBouton } from "@/components/ui";
 import { exigerUtilisateur } from "@/lib/auth";
-import { formaterTelephone } from "@/lib/format";
+import { aujourdhui, formaterTelephone, formaterTotaux } from "@/lib/format";
 import { supprimerLocataire } from "../actions";
 
 export const metadata: Metadata = { title: "Locataires" };
 
 export default async function PageLocataires() {
   const { supabase } = await exigerUtilisateur();
-  const { data } = await supabase
-    .from("locataires")
-    .select("id, nom_complet, telephone, baux(id, fin, bien_id, biens(nom))")
-    .order("nom_complet");
+  const [{ data }, { data: impayes }] = await Promise.all([
+    supabase
+      .from("locataires")
+      .select("id, nom_complet, telephone, baux(id, fin, bien_id, biens(nom))")
+      .order("nom_complet"),
+    // Arriéré : tout ce qui reste dû après la date limite, tous mois confondus.
+    supabase
+      .from("vue_echeances")
+      .select("locataire_id, reste_du, devise")
+      .gt("reste_du", 0)
+      .lt("date_limite", aujourdhui()),
+  ]);
   const locataires = data ?? [];
+  const arrieres = new Map<string, Map<string, number>>();
+  for (const a of impayes ?? []) {
+    if (!a.locataire_id) continue;
+    const m = arrieres.get(a.locataire_id) ?? new Map<string, number>();
+    const d = a.devise ?? "USD";
+    m.set(d, (m.get(d) ?? 0) + (a.reste_du ?? 0));
+    arrieres.set(a.locataire_id, m);
+  }
   return (
     <>
       <EnTetePage
@@ -34,6 +50,7 @@ export default async function PageLocataires() {
             {locataires.map((l) => {
               const actif = l.baux.find((b) => b.fin === null);
               const aHistorique = l.baux.length > 0;
+              const arriere = arrieres.get(l.id);
               return (
                 <li key={l.id} className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
@@ -49,6 +66,9 @@ export default async function PageLocataires() {
                         "sans bail en cours"
                       )}
                     </p>
+                    {arriere ? (
+                      <p className="chiffres mt-0.5 text-sm font-medium text-danger">Arriéré : {formaterTotaux(arriere)}</p>
+                    ) : null}
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <LienBouton href={`/tableau-de-bord/locataires/${l.id}/modifier`} variante="secondaire">

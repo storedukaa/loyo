@@ -33,7 +33,9 @@ export function messageRecu(p: {
   mois: string;
   bien: string;
   reste: number;
+  lien?: string;
 }): string {
   const reste = p.reste > 0 ? ` Reste dû : ${formaterMontant(p.reste, p.devise)}.` : " Votre loyer est entièrement réglé.";
-  return `Reçu ${p.agence} n° ${p.numero}. Bonjour ${prenom(p.locataire)}, nous avons bien reçu ${formaterMontant(p.montant, p.devise)} le ${formaterDate(p.payeLe, true)} par ${p.moyen}, pour le loyer de ${formaterMois(p.mois)} (${p.bien}).${reste} Merci. ${p.agence}`;
+  const lien = p.lien ? `\n\nVotre quittance : ${p.lien}` : "";
+  return `Quittance ${p.agence} n° ${p.numero}\n\nBonjour ${prenom(p.locataire)}, nous avons bien reçu ${formaterMontant(p.montant, p.devise)} le ${formaterDate(p.payeLe, true)} par ${p.moyen}, pour le loyer de ${formaterMois(p.mois)} (${p.bien}).${reste}${lien}\n\nMerci. ${p.agence}`;
 }

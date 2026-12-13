@@ -6,7 +6,15 @@ import { redirect } from "next/navigation";
 import { exigerUtilisateur, lireProfil } from "@/lib/auth";
 import { planDe } from "@/config/site";
 import { aujourdhui, decalerMois, moisCourant } from "@/lib/format";
-import { FIN_DOLLAR_CASH, moyensPaiement, typesBien, type MoyenPaiement, type TypeBien } from "@/lib/statuts";
+import {
+  categoriesDepense,
+  FIN_DOLLAR_CASH,
+  moyensPaiement,
+  typesBien,
+  type CategorieDepense,
+  type MoyenPaiement,
+  type TypeBien,
+} from "@/lib/statuts";
 import {
   ErreursChamps,
   estUuid,
@@ -24,6 +32,7 @@ import {
 
 const TYPES = Object.keys(typesBien) as TypeBien[];
 const MOYENS = Object.keys(moyensPaiement) as MoyenPaiement[];
+const CATEGORIES = Object.keys(categoriesDepense) as CategorieDepense[];
 
 function rafraichir() {
   revalidatePath("/tableau-de-bord", "layout");
@@ -40,6 +49,8 @@ export async function encaisser(_: EtatFormulaire, form: FormData): Promise<Etat
   const payeLe = lireDate(form, "paye_le", e, { libelle: "Date" });
   const moyen = lireChoix(form, "moyen", e, { libelle: "Moyen", valeurs: MOYENS });
   const note = lireTexte(form, "note", e, { libelle: "Note", max: 200, requis: false, min: 1 });
+  const tauxSaisi = String(form.get("taux_cdf") ?? "").trim() !== "";
+  const taux = tauxSaisi ? lireEntier(form, "taux_cdf", e, { libelle: "Taux du jour", min: 100, max: 100000 }) : null;
   if (!echeanceId) return { erreur: "Échéance introuvable. Recharge la page." };
   if (!e.vide || !montant || !payeLe || !moyen) return e.etat();
 
@@ -67,14 +78,14 @@ export async function encaisser(_: EtatFormulaire, form: FormData): Promise<Etat
 
   const { error } = await supabase
     .from("paiements_loyer")
-    .insert({ echeance_id: echeanceId, montant, paye_le: payeLe, moyen, note });
+    .insert({ echeance_id: echeanceId, montant, paye_le: payeLe, moyen, note, taux_cdf: taux });
   if (error) return { erreur: messageErreurBase(error.code, "L'encaissement n'a pas été enregistré. Réessaie.") };
   rafraichir();
-  return { succes: "Encaissement enregistré." };
+  return { succes: "Encaissement enregistré. La quittance est prête à envoyer." };
 }
 
 // ─────────────────────────────────────────────────────────────
-// Propriétaires
+// Bailleurs
 // ─────────────────────────────────────────────────────────────
 function lireProprietaire(form: FormData, e: ErreursChamps, prefixe = "") {
   return {
@@ -82,6 +93,11 @@ function lireProprietaire(form: FormData, e: ErreursChamps, prefixe = "") {
     telephone: lireTelephone(form, `${prefixe}telephone`, e, { requis: false }),
     email: lireEmail(form, `${prefixe}email`, e, { requis: false }),
     pays: lireTexte(form, `${prefixe}pays`, e, { libelle: "Pays de résidence", max: 60 }),
+    // Absente du formulaire de bien (nouveau bailleur) : 10 % par défaut.
+    commission_pct:
+      String(form.get(`${prefixe}commission_pct`) ?? "").trim() === ""
+        ? 10
+        : lireEntier(form, `${prefixe}commission_pct`, e, { libelle: "Commission de l'agence", min: 0, max: 50 }),
   };
 }
 
@@ -89,11 +105,15 @@ export async function creerProprietaire(_: EtatFormulaire, form: FormData): Prom
   const { supabase } = await exigerUtilisateur();
   const e = new ErreursChamps();
   const p = lireProprietaire(form, e);
-  if (!e.vide || !p.nom_complet || !p.pays) return e.etat();
-  const { error } = await supabase
-    .from("proprietaires")
-    .insert({ nom_complet: p.nom_complet, telephone: p.telephone, email: p.email, pays: p.pays });
-  if (error) return { erreur: messageErreurBase(error.code, "Le propriétaire n'a pas été ajouté. Réessaie.") };
+  if (!e.vide || !p.nom_complet || !p.pays || p.commission_pct === null) return e.etat();
+  const { error } = await supabase.from("proprietaires").insert({
+    nom_complet: p.nom_complet,
+    telephone: p.telephone,
+    email: p.email,
+    pays: p.pays,
+    commission_pct: p.commission_pct,
+  });
+  if (error) return { erreur: messageErreurBase(error.code, "Le bailleur n'a pas été ajouté. Réessaie.") };
   rafraichir();
   redirect("/tableau-de-bord/proprietaires");
 }
@@ -101,30 +121,36 @@ export async function creerProprietaire(_: EtatFormulaire, form: FormData): Prom
 export async function modifierProprietaire(_: EtatFormulaire, form: FormData): Promise<EtatFormulaire> {
   const { supabase } = await exigerUtilisateur();
   const id = lireId(form, "id");
-  if (!id) return { erreur: "Propriétaire introuvable." };
+  if (!id) return { erreur: "Bailleur introuvable." };
   const e = new ErreursChamps();
   const p = lireProprietaire(form, e);
-  if (!e.vide || !p.nom_complet || !p.pays) return e.etat();
+  if (!e.vide || !p.nom_complet || !p.pays || p.commission_pct === null) return e.etat();
   const { data, error } = await supabase
     .from("proprietaires")
-    .update({ nom_complet: p.nom_complet, telephone: p.telephone, email: p.email, pays: p.pays })
+    .update({
+      nom_complet: p.nom_complet,
+      telephone: p.telephone,
+      email: p.email,
+      pays: p.pays,
+      commission_pct: p.commission_pct,
+    })
     .eq("id", id)
     .select("id");
   if (error) return { erreur: messageErreurBase(error.code, "La modification n'a pas été enregistrée.") };
-  if (!data?.length) return { erreur: "Propriétaire introuvable." };
+  if (!data?.length) return { erreur: "Bailleur introuvable." };
   rafraichir();
   redirect("/tableau-de-bord/proprietaires");
 }
 
 export async function supprimerProprietaire(id: string): Promise<{ erreur?: string }> {
   const { supabase } = await exigerUtilisateur();
-  if (!estUuid(id)) return { erreur: "Propriétaire introuvable." };
+  if (!estUuid(id)) return { erreur: "Bailleur introuvable." };
   const { count } = await supabase
     .from("biens")
     .select("id", { count: "exact", head: true })
     .eq("proprietaire_id", id);
   if (count && count > 0)
-    return { erreur: `Impossible : ce propriétaire a encore ${count} bien${count > 1 ? "s" : ""}. Supprime-les ou change leur propriétaire d'abord.` };
+    return { erreur: `Impossible : ce bailleur a encore ${count} bien${count > 1 ? "s" : ""}. Supprime-les ou change leur bailleur d'abord.` };
   const { error } = await supabase.from("proprietaires").delete().eq("id", id);
   if (error) return { erreur: messageErreurBase(error.code, "La suppression n'a pas abouti.") };
   rafraichir();
@@ -134,7 +160,7 @@ export async function supprimerProprietaire(id: string): Promise<{ erreur?: stri
 /** Nouveau jeton : l'ancien lien cesse immédiatement de fonctionner. */
 export async function regenererLien(id: string): Promise<{ erreur?: string }> {
   const { supabase } = await exigerUtilisateur();
-  if (!estUuid(id)) return { erreur: "Propriétaire introuvable." };
+  if (!estUuid(id)) return { erreur: "Bailleur introuvable." };
   const jeton = randomBytes(32).toString("hex");
   const { data, error } = await supabase
     .from("proprietaires")
@@ -164,13 +190,13 @@ async function resoudreProprietaire(
       .select("id")
       .single();
     if (error || !data) {
-      e.ajouter("proprietaire_id", "Le nouveau propriétaire n'a pas pu être créé.");
+      e.ajouter("proprietaire_id", "Le nouveau bailleur n'a pas pu être créé.");
       return null;
     }
     return data.id;
   }
   if (!estUuid(choix)) {
-    e.ajouter("proprietaire_id", "Propriétaire : choisis-en un dans la liste.");
+    e.ajouter("proprietaire_id", "Bailleur : choisis-en un dans la liste.");
     return null;
   }
   return choix;
@@ -322,6 +348,77 @@ export async function terminerBail(bailId: string): Promise<{ erreur?: string }>
   return {};
 }
 
+/** Clôture la garantie : retenue éventuelle (justifiée) et date de restitution. */
+export async function restituerGarantie(_: EtatFormulaire, form: FormData): Promise<EtatFormulaire> {
+  const { supabase } = await exigerUtilisateur();
+  const bailId = lireId(form, "bail_id");
+  if (!bailId) return { erreur: "Bail introuvable." };
+  const e = new ErreursChamps();
+  const retenueSaisie = String(form.get("garantie_retenue") ?? "").trim().replace(/\s/g, "");
+  const retenue = retenueSaisie && retenueSaisie !== "0" ? lireMontant(form, "garantie_retenue", e, "Retenue") : 0;
+  const motif = lireTexte(form, "garantie_motif_retenue", e, { libelle: "Motif de la retenue", max: 300, requis: false });
+  const le = lireDate(form, "garantie_restituee_le", e, { libelle: "Date de restitution" });
+  if (retenue && !motif) e.ajouter("garantie_motif_retenue", "Motif de la retenue : obligatoire dès qu'une somme est retenue.");
+  if (!e.vide || !le || retenue === null) return e.etat();
+  if (le > aujourdhui()) {
+    e.ajouter("garantie_restituee_le", "Date de restitution : elle ne peut pas être dans le futur.");
+    return e.etat();
+  }
+  const { data: bail } = await supabase
+    .from("baux")
+    .select("garantie_montant, garantie_restituee_le")
+    .eq("id", bailId)
+    .maybeSingle();
+  if (!bail || bail.garantie_montant === null) return { erreur: "Aucune garantie enregistrée pour ce bail." };
+  if (bail.garantie_restituee_le) return { erreur: "Cette garantie est déjà restituée." };
+  if (retenue > bail.garantie_montant) {
+    e.ajouter("garantie_retenue", "Retenue : elle dépasse la garantie reçue.");
+    return e.etat();
+  }
+  const { error } = await supabase
+    .from("baux")
+    .update({ garantie_retenue: retenue, garantie_motif_retenue: retenue ? motif : null, garantie_restituee_le: le })
+    .eq("id", bailId);
+  if (error) return { erreur: messageErreurBase(error.code, "La restitution n'a pas été enregistrée. Réessaie.") };
+  rafraichir();
+  return { succes: "Restitution de la garantie enregistrée." };
+}
+
+// ─────────────────────────────────────────────────────────────
+// Charges payées pour un bien (déduites du reversement au bailleur)
+// ─────────────────────────────────────────────────────────────
+export async function ajouterDepense(_: EtatFormulaire, form: FormData): Promise<EtatFormulaire> {
+  const { supabase } = await exigerUtilisateur();
+  const bienId = lireId(form, "bien_id");
+  if (!bienId) return { erreur: "Bien introuvable." };
+  const e = new ErreursChamps();
+  const categorie = lireChoix(form, "categorie", e, { libelle: "Nature", valeurs: CATEGORIES });
+  const libelle = lireTexte(form, "libelle", e, { libelle: "Détail", max: 120, requis: false });
+  const montant = lireMontant(form, "montant", e, "Montant");
+  const devise = lireChoix(form, "devise", e, { libelle: "Devise", valeurs: ["USD", "CDF"] as const });
+  const le = lireDate(form, "faite_le", e, { libelle: "Date" });
+  if (!e.vide || !categorie || !montant || !devise || !le) return e.etat();
+  if (le > aujourdhui()) {
+    e.ajouter("faite_le", "Date : elle ne peut pas être dans le futur.");
+    return e.etat();
+  }
+  const { error } = await supabase
+    .from("depenses")
+    .insert({ bien_id: bienId, categorie, libelle, montant, devise, faite_le: le });
+  if (error) return { erreur: messageErreurBase(error.code, "La charge n'a pas été enregistrée. Réessaie.") };
+  rafraichir();
+  return { succes: "Charge enregistrée. Elle sera déduite du reversement au bailleur." };
+}
+
+export async function supprimerDepense(id: string): Promise<{ erreur?: string }> {
+  const { supabase } = await exigerUtilisateur();
+  if (!estUuid(id)) return { erreur: "Charge introuvable." };
+  const { error } = await supabase.from("depenses").delete().eq("id", id);
+  if (error) return { erreur: "La charge n'a pas été supprimée. Réessaie." };
+  rafraichir();
+  return {};
+}
+
 // ─────────────────────────────────────────────────────────────
 // Locataires
 // ─────────────────────────────────────────────────────────────
@@ -383,11 +480,17 @@ export async function renommerAgence(_: EtatFormulaire, form: FormData): Promise
   const { supabase, user } = await exigerUtilisateur();
   const e = new ErreursChamps();
   const nom = lireTexte(form, "nom_agence", e, { libelle: "Nom de l'agence", max: 80 });
-  if (!e.vide || !nom) return e.etat();
-  const { error } = await supabase.from("profils").update({ nom_agence: nom }).eq("user_id", user.id);
-  if (error) return { erreur: "Le nom n'a pas été enregistré. Réessaie." };
+  const telephone = lireTelephone(form, "telephone", e, { requis: false });
+  const adresse = lireTexte(form, "adresse", e, { libelle: "Adresse", max: 200, requis: false });
+  const ville = lireTexte(form, "ville", e, { libelle: "Ville", max: 60 });
+  if (!e.vide || !nom || !ville) return e.etat();
+  const { error } = await supabase
+    .from("profils")
+    .update({ nom_agence: nom, telephone, adresse, ville })
+    .eq("user_id", user.id);
+  if (error) return { erreur: "Les informations n'ont pas été enregistrées. Réessaie." };
   rafraichir();
-  return { succes: "Nom de l'agence enregistré." };
+  return { succes: "Informations de l'agence enregistrées." };
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -408,7 +511,7 @@ export async function chargerExemple(): Promise<{ erreur?: string }> {
     .from("proprietaires")
     .insert([
       { nom_complet: "Jean-Pierre Mukendi", telephone: "+32470000001", pays: "Belgique" },
-      { nom_complet: "Christine Kabamba", telephone: "+27820000001", pays: "Afrique du Sud" },
+      { nom_complet: "Christine Kabamba", telephone: "+27820000001", pays: "Afrique du Sud", commission_pct: 8 },
       { nom_complet: "Patrick Ilunga", telephone: "+243810000101", pays: "République démocratique du Congo" },
     ])
     .select("id, nom_complet");
@@ -441,6 +544,7 @@ export async function chargerExemple(): Promise<{ erreur?: string }> {
       { nom_complet: "Kin Logistique SARL", telephone: "+243810000005" },
       { nom_complet: "Sarah Lukusa", telephone: "+243810000006" },
       { nom_complet: "Patience Mwamba", telephone: "+243810000007" },
+      { nom_complet: "Bienvenu Kabongo", telephone: "+243810000008" },
     ])
     .select("id, nom_complet");
   if (e3 || !locs) return echec;
@@ -470,6 +574,29 @@ export async function chargerExemple(): Promise<{ erreur?: string }> {
   );
   if (e4) return echec;
 
+  // Un bail terminé le mois dernier : sa garantie reste à restituer.
+  const { error: e4b } = await supabase.from("baux").insert({
+    bien_id: bien("Studio Bandal"),
+    locataire_id: loc("Bienvenu Kabongo"),
+    loyer_mensuel: 300,
+    jour_echeance: 5,
+    debut: debutAncien,
+    fin: `${mois1.slice(0, 8)}28`,
+    devise: "USD",
+    garantie_montant: 900,
+    garantie_recue_le: debutAncien,
+  });
+  if (e4b) return echec;
+
+  // Quelques charges payées par l'agence, déduites des reversements.
+  const { error: e4c } = await supabase.from("depenses").insert([
+    { bien_id: bien("Villa Ma Campagne"), categorie: "gardiennage", libelle: "Gardien de jour et de nuit", montant: 150, devise: "USD", faite_le: `${mois0.slice(0, 8)}01` },
+    { bien_id: bien("Villa Ma Campagne"), categorie: "groupe", libelle: "Gasoil du groupe", montant: 80, devise: "USD", faite_le: `${mois0.slice(0, 8)}02` },
+    { bien_id: bien("Résidence du Fleuve, appt 3B"), categorie: "reparation", libelle: "Plombier, fuite salle de bain", montant: 45, devise: "USD", faite_le: `${mois0.slice(0, 8)}03` },
+    { bien_id: bien("Magasin Kintambo Magasin"), categorie: "electricite", libelle: "Facture SNEL", montant: 95000, devise: "CDF", faite_le: `${mois1.slice(0, 8)}15` },
+  ]);
+  if (e4c) return echec;
+
   for (const m of [mois2, mois1, mois0]) {
     const { error } = await supabase.rpc("generer_echeances", { p_mois: m });
     if (error) return echec;
@@ -483,7 +610,14 @@ export async function chargerExemple(): Promise<{ erreur?: string }> {
 
   const moyens: MoyenPaiement[] = ["m_pesa", "orange_money", "virement", "airtel_money"];
   const jourDuMois = Number(aujourdhui().slice(8, 10));
-  const paiements: { echeance_id: string; montant: number; paye_le: string; moyen: MoyenPaiement; note?: string }[] = [];
+  const paiements: {
+    echeance_id: string;
+    montant: number;
+    paye_le: string;
+    moyen: MoyenPaiement;
+    note?: string;
+    taux_cdf?: number;
+  }[] = [];
   echeances.forEach((ech, i) => {
     if (!ech.id || !ech.montant_du || !ech.date_limite || !ech.mois) return;
     const avant = (decal: number) => {
@@ -493,7 +627,15 @@ export async function chargerExemple(): Promise<{ erreur?: string }> {
       return iso > aujourdhui() ? aujourdhui() : iso;
     };
     if (ech.mois !== mois0) {
-      paiements.push({ echeance_id: ech.id, montant: ech.montant_du, paye_le: avant((i % 4) - 2), moyen: moyens[i % 4] });
+      // Arriéré : le magasin de Kintambo n'a réglé que la moitié du mois dernier.
+      const partiel = ech.mois === mois1 && ech.locataire_nom === "Sarah Lukusa";
+      paiements.push({
+        echeance_id: ech.id,
+        montant: partiel ? Math.round(ech.montant_du / 2) : ech.montant_du,
+        paye_le: avant((i % 4) - 2),
+        moyen: partiel ? "especes_cdf" : moyens[i % 4],
+        taux_cdf: 2850,
+      });
       return;
     }
     // Mois en cours : 3 payés, 1 partiel, 2 en retard, 1 à venir.
@@ -505,6 +647,7 @@ export async function chargerExemple(): Promise<{ erreur?: string }> {
         montant: ech.montant_du,
         paye_le: `${mois0.slice(0, 8)}${String(Math.max(1, jour)).padStart(2, "0")}`,
         moyen: nom === "Kin Logistique SARL" ? "virement" : "m_pesa",
+        taux_cdf: 2850,
       });
     } else if (nom === "Divine Nsimba") {
       paiements.push({

@@ -8,7 +8,7 @@ const onglets = [
   { href: "/tableau-de-bord", libelle: "Ce mois-ci", Icone: IconeMois },
   { href: "/tableau-de-bord/biens", libelle: "Biens", Icone: IconeBiens },
   { href: "/tableau-de-bord/locataires", libelle: "Locataires", Icone: IconeLocataires },
-  { href: "/tableau-de-bord/proprietaires", libelle: "Propriétaires", Icone: IconeProprietaires },
+  { href: "/tableau-de-bord/proprietaires", libelle: "Bailleurs", Icone: IconeProprietaires },
 ] as const;
 
 function estActif(chemin: string, href: string) {

@@ -31,19 +31,33 @@ export default async function PageBiens() {
       <EnTetePage
         titre="Biens"
         description={`${liste.length} bien${liste.length > 1 ? "s" : ""} sur ${limite} avec le plan ${planDe(plan).nom}.`}
-        actions={<LienBouton href="/tableau-de-bord/biens/nouveau">Ajouter un bien</LienBouton>}
+        actions={
+          <>
+            <LienBouton href="/tableau-de-bord/import" variante="secondaire">
+              Importer un fichier
+            </LienBouton>
+            <LienBouton href="/tableau-de-bord/biens/nouveau">Ajouter un bien</LienBouton>
+          </>
+        }
       />
       {liste.length === 0 ? (
         <EtatVide
           titre="Aucun bien pour l'instant"
           texte="Ajoute un logement, un magasin ou un bureau. Tu pourras ensuite le mettre en location."
-          actions={<LienBouton href="/tableau-de-bord/biens/nouveau">Ajouter mon premier bien</LienBouton>}
+          actions={
+            <>
+              <LienBouton href="/tableau-de-bord/biens/nouveau">Ajouter mon premier bien</LienBouton>
+              <LienBouton href="/tableau-de-bord/import" variante="secondaire">
+                Importer mon fichier Excel
+              </LienBouton>
+            </>
+          }
         />
       ) : (
         <Carte className="overflow-hidden">
           <div className="hidden grid-cols-[minmax(0,2fr)_minmax(0,1.3fr)_minmax(0,1.3fr)_minmax(0,1fr)_7rem] gap-4 border-b border-bordure bg-surface-2 px-4 py-2.5 text-xs font-medium text-texte-doux lg:grid">
             <span>Bien</span>
-            <span>Propriétaire</span>
+            <span>Bailleur</span>
             <span>Locataire actuel</span>
             <span className="text-right">Loyer</span>
             <span>Ce mois-ci</span>
@@ -68,7 +82,7 @@ export default async function PageBiens() {
                       <BadgeStatut statut={statut} />
                     </div>
                     <p className="truncate text-sm text-texte-doux lg:text-texte">
-                      <span className="lg:hidden">Propriétaire : </span>
+                      <span className="lg:hidden">Bailleur : </span>
                       {b.proprietaires?.nom_complet}
                     </p>
                     <p className="chiffres text-right text-sm lg:hidden">{bail ? formaterMontant(bail.loyer_mensuel, bail.devise) : "—"}</p>

@@ -11,7 +11,7 @@ export default function Confidentialite() {
       <section>
         <h2>Données conservées</h2>
         <p>
-          Pour l&apos;agence : e-mail de connexion et nom de l&apos;agence. Pour son activité : propriétaires (nom, pays,
+          Pour l&apos;agence : e-mail de connexion et nom de l&apos;agence. Pour son activité : bailleurs (nom, pays,
           téléphone, e-mail facultatif), biens, locataires (nom, téléphone), baux, échéances et paiements enregistrés par
           l&apos;agence.
         </p>
@@ -19,7 +19,7 @@ export default function Confidentialite() {
       <section>
         <h2>Responsabilités</h2>
         <p>
-          L&apos;agence décide des données qu&apos;elle saisit sur ses propriétaires et ses locataires : elle en est
+          L&apos;agence décide des données qu&apos;elle saisit sur ses bailleurs et ses locataires : elle en est
           responsable et doit les en informer. {site.nom} les traite uniquement pour fournir le service.
         </p>
       </section>
@@ -27,7 +27,7 @@ export default function Confidentialite() {
         <h2>Sécurité et isolement</h2>
         <p>
           Chaque agence ne voit que ses propres données : la base de données refuse tout accès ou lien vers les données
-          d&apos;une autre agence. Les rapports des propriétaires sont accessibles par un lien secret, que l&apos;agence
+          d&apos;une autre agence. Les rapports des bailleurs sont accessibles par un lien secret, que l&apos;agence
           peut régénérer à tout moment. Ces pages ne sont pas indexées par les moteurs de recherche.
         </p>
       </section>

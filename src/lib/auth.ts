@@ -16,8 +16,14 @@ export const lireProfil = cache(async () => {
   const { supabase, user } = await exigerUtilisateur();
   const { data } = await supabase
     .from("profils")
-    .select("nom_agence, plan")
+    .select("nom_agence, plan, telephone, adresse, ville")
     .eq("user_id", user.id)
     .maybeSingle();
-  return { nomAgence: data?.nom_agence ?? "Mon agence", plan: data?.plan ?? "gratuit" };
+  return {
+    nomAgence: data?.nom_agence ?? "Mon agence",
+    plan: data?.plan ?? "gratuit",
+    telephone: data?.telephone ?? null,
+    adresse: data?.adresse ?? null,
+    ville: data?.ville ?? "Kinshasa",
+  };
 });

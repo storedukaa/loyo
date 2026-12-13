@@ -30,6 +30,14 @@ export type Database = {
           { foreignKeyName: "biens_proprietaire_id_user_id_fkey"; columns: ["proprietaire_id", "user_id"]; isOneToOne: false; referencedRelation: "proprietaires"; referencedColumns: ["id", "user_id"] },
         ];
       };
+      depenses: {
+        Row: { bien_id: string; categorie: string; cree_le: string; devise: string; faite_le: string; id: string; libelle: string | null; montant: number; user_id: string };
+        Insert: { bien_id: string; categorie: string; cree_le?: string; devise?: string; faite_le?: string; id?: string; libelle?: string | null; montant: number; user_id?: string };
+        Update: { bien_id?: string; categorie?: string; devise?: string; faite_le?: string; libelle?: string | null; montant?: number };
+        Relationships: [
+          { foreignKeyName: "depenses_bien_id_user_id_fkey"; columns: ["bien_id", "user_id"]; isOneToOne: false; referencedRelation: "biens"; referencedColumns: ["id", "user_id"] },
+        ];
+      };
       echeances: {
         Row: { devise: string; bail_id: string; cree_le: string; date_limite: string; id: string; mois: string; montant_du: number; user_id: string };
         Insert: { devise?: string; bail_id: string; cree_le?: string; date_limite: string; id?: string; mois: string; montant_du: number; user_id?: string };
@@ -45,23 +53,23 @@ export type Database = {
         Relationships: [];
       };
       paiements_loyer: {
-        Row: { cree_le: string; echeance_id: string; id: string; montant: number; moyen: string; note: string | null; paye_le: string; user_id: string };
-        Insert: { cree_le?: string; echeance_id: string; id?: string; montant: number; moyen: string; note?: string | null; paye_le?: string; user_id?: string };
-        Update: { cree_le?: string; echeance_id?: string; id?: string; montant?: number; moyen?: string; note?: string | null; paye_le?: string; user_id?: string };
+        Row: { cree_le: string; echeance_id: string; id: string; montant: number; moyen: string; note: string | null; paye_le: string; user_id: string; numero: number; taux_cdf: number | null; jeton_quittance: string };
+        Insert: { cree_le?: string; echeance_id: string; id?: string; montant: number; moyen: string; note?: string | null; paye_le?: string; user_id?: string; taux_cdf?: number | null };
+        Update: { montant?: number; moyen?: string; note?: string | null; paye_le?: string; taux_cdf?: number | null };
         Relationships: [
           { foreignKeyName: "paiements_loyer_echeance_id_user_id_fkey"; columns: ["echeance_id", "user_id"]; isOneToOne: false; referencedRelation: "echeances"; referencedColumns: ["id", "user_id"] },
         ];
       };
       profils: {
-        Row: { cree_le: string; id: string; nom_agence: string; plan: string; user_id: string };
+        Row: { cree_le: string; id: string; nom_agence: string; plan: string; user_id: string; telephone: string | null; adresse: string | null; ville: string };
         Insert: { cree_le?: string; id?: string; nom_agence?: string; plan?: string; user_id?: string };
-        Update: { cree_le?: string; id?: string; nom_agence?: string; plan?: string; user_id?: string };
+        Update: { nom_agence?: string; telephone?: string | null; adresse?: string | null; ville?: string };
         Relationships: [];
       };
       proprietaires: {
-        Row: { cree_le: string; email: string | null; id: string; jeton_rapport: string; nom_complet: string; pays: string; telephone: string | null; user_id: string };
-        Insert: { cree_le?: string; email?: string | null; id?: string; jeton_rapport?: string; nom_complet: string; pays?: string; telephone?: string | null; user_id?: string };
-        Update: { cree_le?: string; email?: string | null; id?: string; jeton_rapport?: string; nom_complet?: string; pays?: string; telephone?: string | null; user_id?: string };
+        Row: { commission_pct: number; cree_le: string; email: string | null; id: string; jeton_rapport: string; nom_complet: string; pays: string; telephone: string | null; user_id: string };
+        Insert: { commission_pct?: number; cree_le?: string; email?: string | null; id?: string; jeton_rapport?: string; nom_complet: string; pays?: string; telephone?: string | null; user_id?: string };
+        Update: { commission_pct?: number; cree_le?: string; email?: string | null; id?: string; jeton_rapport?: string; nom_complet?: string; pays?: string; telephone?: string | null; user_id?: string };
         Relationships: [];
       };
     };
@@ -78,6 +86,18 @@ export type Database = {
     };
     Functions: {
       generer_echeances: { Args: { p_mois: string }; Returns: number };
+      quittance: {
+        Args: { p_jeton: string };
+        Returns: {
+          numero: number; agence: string; agence_telephone: string | null; agence_adresse: string | null; agence_ville: string;
+          locataire: string; bien: string; quartier: string; ville: string; mois: string; montant: number; devise: string;
+          paye_le: string; moyen: string; taux_cdf: number | null; montant_du: number; total_paye: number; emis_le: string;
+        }[];
+      };
+      reversement_proprietaire: {
+        Args: { p_jeton: string; p_mois: string };
+        Returns: { devise: string; encaisse: number; commission: number; charges: number; a_reverser: number; commission_pct: number }[];
+      };
       rapport_proprietaire: {
         Args: { p_jeton: string; p_mois: string };
         Returns: { agence: string; bien: string; montant_du: number; paye: number; proprietaire: string; quartier: string; statut: string; devise: string }[];

@@ -33,6 +33,7 @@ import {
   ordreStatut,
   type Statut,
 } from "@/lib/statuts";
+import { origine } from "@/lib/origine";
 import { lienWhatsApp, messageRecu, messageRelance } from "@/lib/whatsapp";
 import { chargerExemple } from "./actions";
 
@@ -58,7 +59,7 @@ export default async function PageCeMois({
   // Crée les échéances du mois affiché (sans doublon).
   const generation = await supabase.rpc("generer_echeances", { p_mois: mois });
 
-  const [{ data: lignes, error }, { data: biens }] = await Promise.all([
+  const [{ data: lignes, error }, { data: biens }, { data: passes }, base] = await Promise.all([
     supabase
       .from("vue_echeances")
       .select(
@@ -66,6 +67,13 @@ export default async function PageCeMois({
       )
       .eq("mois", mois),
     supabase.from("biens").select("id, nom").order("nom"),
+    // Arriérés : ce qui reste dû sur les mois précédents, locataire par locataire.
+    supabase
+      .from("vue_echeances")
+      .select("locataire_id, locataire_nom, locataire_telephone, reste_du, devise, mois")
+      .lt("mois", mois)
+      .gt("reste_du", 0),
+    origine(),
   ]);
 
   const idsEcheances = (lignes ?? [])
@@ -74,7 +82,7 @@ export default async function PageCeMois({
   const { data: paiements } = idsEcheances.length
     ? await supabase
         .from("paiements_loyer")
-        .select("id, echeance_id, montant, paye_le, moyen")
+        .select("id, echeance_id, montant, paye_le, moyen, numero, jeton_quittance")
         .in("echeance_id", idsEcheances)
         .order("paye_le", { ascending: false })
     : {
@@ -84,15 +92,36 @@ export default async function PageCeMois({
           montant: number;
           paye_le: string;
           moyen: string;
+          numero: number;
+          jeton_quittance: string;
         }[],
       };
   const dernierPaiement = new Map<
     string,
-    { id: string; montant: number; paye_le: string; moyen: string }
+    { id: string; montant: number; paye_le: string; moyen: string; numero: number; jeton_quittance: string }
   >();
   for (const p of paiements ?? [])
     if (!dernierPaiement.has(p.echeance_id))
       dernierPaiement.set(p.echeance_id, p);
+
+  const arrieres = new Map<
+    string,
+    { nom: string; telephone: string | null; mois: number; totaux: Map<string, number> }
+  >();
+  for (const a of passes ?? []) {
+    if (!a.locataire_id) continue;
+    const x = arrieres.get(a.locataire_id) ?? {
+      nom: a.locataire_nom ?? "",
+      telephone: a.locataire_telephone,
+      mois: 0,
+      totaux: new Map<string, number>(),
+    };
+    x.mois += 1;
+    const d = a.devise ?? "USD";
+    x.totaux.set(d, (x.totaux.get(d) ?? 0) + (a.reste_du ?? 0));
+    arrieres.set(a.locataire_id, x);
+  }
+  const listeArrieres = [...arrieres.entries()].sort((a, b) => b[1].mois - a[1].mois || a[1].nom.localeCompare(b[1].nom));
 
   const nbBiens = biens?.length ?? 0;
   if (!nbBiens) {
@@ -110,7 +139,10 @@ export default async function PageCeMois({
               <LienBouton href="/tableau-de-bord/biens/nouveau">
                 Ajouter mon premier bien
               </LienBouton>
-              <BoutonConfirmer action={chargerExemple} variante="secondaire">
+              <LienBouton href="/tableau-de-bord/import" variante="secondaire">
+                Importer mon fichier Excel
+              </LienBouton>
+              <BoutonConfirmer action={chargerExemple} variante="discret">
                 Charger l&apos;exemple Mbote Immo
               </BoutonConfirmer>
             </>
@@ -299,7 +331,8 @@ export default async function PageCeMois({
                 ? lienWhatsApp(
                     e.locataire_telephone,
                     messageRecu({
-                      numero: recu.id.slice(0, 8).toUpperCase(),
+                      numero: String(recu.numero).padStart(5, "0"),
+                      lien: `${base}/quittance/${recu.jeton_quittance}`,
                       agence: nomAgence,
                       locataire: e.locataire_nom ?? "",
                       montant: recu.montant,
@@ -403,7 +436,17 @@ export default async function PageCeMois({
                           className={styleBouton.discret}
                           aria-label={`Envoyer le reçu à ${e.locataire_nom} sur WhatsApp`}
                         >
-                          Envoyer le reçu
+                          <IconeWhatsApp /> Envoyer la quittance
+                        </a>
+                      ) : null}
+                      {recu ? (
+                        <a
+                          href={`/quittance/${recu.jeton_quittance}`}
+                          target="_blank"
+                          rel="noopener"
+                          className={styleBouton.discret}
+                        >
+                          Quittance n°&nbsp;{String(recu.numero).padStart(5, "0")}
                         </a>
                       ) : null}
                     </div>
@@ -414,6 +457,46 @@ export default async function PageCeMois({
           </ul>
         </Carte>
       )}
+
+      {listeArrieres.length ? (
+        <section aria-labelledby="titre-arrieres" className="mt-10">
+          <h2 id="titre-arrieres" className="titre text-lg font-semibold">
+            Arriérés des mois précédents
+          </h2>
+          <p className="mt-1 text-sm text-texte-doux">
+            Ce qui reste dû avant {formaterMois(mois)}, locataire par locataire.
+          </p>
+          <Carte className="mt-3 overflow-hidden">
+            <ul className="divide-y divide-bordure">
+              {listeArrieres.map(([id, a]) => (
+                <li key={id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
+                  <div className="min-w-0">
+                    <p className="truncate font-medium">{a.nom}</p>
+                    <p className="text-[13px] text-texte-doux">
+                      {a.mois} mois non soldé{a.mois > 1 ? "s" : ""}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <p className="chiffres font-medium text-danger">{formaterTotaux(a.totaux)}</p>
+                    <a
+                      href={lienWhatsApp(
+                        a.telephone,
+                        `Bonjour ${a.nom.split(" ")[0]}, il reste ${formaterTotaux(a.totaux)} de loyers non réglés sur les mois précédents. Merci de nous contacter pour convenir du règlement. ${nomAgence}`,
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={styleBouton.discret}
+                      aria-label={`Relancer ${a.nom} pour ses arriérés sur WhatsApp`}
+                    >
+                      <IconeWhatsApp /> Relancer
+                    </a>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </Carte>
+        </section>
+      ) : null}
     </>
   );
 }

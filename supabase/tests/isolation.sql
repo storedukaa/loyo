@@ -4,7 +4,7 @@ declare
   a uuid := gen_random_uuid();
   b uuid := gen_random_uuid();
   v_prop uuid; v_bien uuid; v_bien2 uuid; v_loc uuid; v_bail uuid; v_jeton text;
-  v_locb uuid; n integer; r text := '';
+  v_locb uuid; n integer; r text := ''; v_quittance text; v_num integer;
   ok boolean;
 begin
   insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data, created_at, updated_at)
@@ -15,10 +15,10 @@ begin
   -- ── A crée ses données ──
   perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
   execute 'set local role authenticated';
-  insert into public.proprietaires (nom_complet, telephone) values ('Prop A', '+2250700000001') returning id, jeton_rapport into v_prop, v_jeton;
-  insert into public.biens (proprietaire_id, nom, quartier, type) values (v_prop, 'Villa A', 'Cocody', 'villa') returning id into v_bien;
-  insert into public.biens (proprietaire_id, nom, quartier, type) values (v_prop, 'Studio libre A', 'Riviera', 'studio') returning id into v_bien2;
-  insert into public.locataires (nom_complet, telephone) values ('Loc A', '+2250700000002') returning id into v_loc;
+  insert into public.proprietaires (nom_complet, telephone) values ('Prop A', '+243810000901') returning id, jeton_rapport into v_prop, v_jeton;
+  insert into public.biens (proprietaire_id, nom, quartier, type) values (v_prop, 'Villa A', 'Gombe', 'villa') returning id into v_bien;
+  insert into public.biens (proprietaire_id, nom, quartier, type) values (v_prop, 'Studio libre A', 'Lemba', 'studio') returning id into v_bien2;
+  insert into public.locataires (nom_complet, telephone) values ('Loc A', '+243810000902') returning id into v_loc;
   insert into public.baux (bien_id, locataire_id, loyer_mensuel, jour_echeance, debut) values (v_bien, v_loc, 150000, 5, '2026-01-01') returning id into v_bail;
   n := public.generer_echeances('2026-12-01');
   r := r || format(E'\nA · échéances créées : %s (attendu 1)', n);
@@ -26,8 +26,19 @@ begin
   r := r || format(E'\nA · relance sans doublon : %s (attendu 0)', n);
   select count(*) into n from public.vue_echeances;
   r := r || format(E'\nA · voit ses échéances : %s (attendu 1)', n);
+  insert into public.paiements_loyer (echeance_id, montant, moyen, taux_cdf)
+    select id, 50000, 'especes_cdf', 2850 from public.echeances limit 1;
   insert into public.paiements_loyer (echeance_id, montant, moyen)
-    select id, 50000, 'especes' from public.echeances limit 1;
+    select id, 25000, 'm_pesa' from public.echeances limit 1
+    returning numero, jeton_quittance into v_num, v_quittance;
+  r := r || format(E'\nA · numéro de la 2e quittance : %s (attendu 2)', v_num);
+  insert into public.depenses (bien_id, categorie, montant, devise, faite_le) values (v_bien, 'gardiennage', 10000, 'USD', '2026-12-02');
+  begin
+    update public.paiements_loyer set numero = 99;
+    ok := false;
+  exception when insufficient_privilege then ok := true;
+  end;
+  r := r || format(E'\nA · modifier un numéro de quittance refusé : %s (attendu true)', ok);
   begin
     insert into public.profils (user_id, plan) values (a, 'pro');
     ok := false;
@@ -43,6 +54,7 @@ begin
        + (select count(*) from public.locataires) + (select count(*) from public.baux)
        + (select count(*) from public.echeances) + (select count(*) from public.paiements_loyer)
        + (select count(*) from public.vue_echeances) + (select count(*) from public.profils where user_id = a)
+       + (select count(*) from public.depenses)
     into n;
   r := r || format(E'\nB · lignes de A vues : %s (attendu 0)', n);
   update public.biens set nom = 'Piraté' where id = v_bien;
@@ -51,7 +63,7 @@ begin
   delete from public.biens where id = v_bien;
   get diagnostics n = row_count;
   r := r || format(E'\nB · lignes de A supprimées : %s (attendu 0)', n);
-  insert into public.locataires (nom_complet, telephone) values ('Loc B', '+2250700000003') returning id into v_locb;
+  insert into public.locataires (nom_complet, telephone) values ('Loc B', '+243810000903') returning id into v_locb;
   begin
     insert into public.baux (bien_id, locataire_id, loyer_mensuel, debut) values (v_bien2, v_locb, 1000, '2026-01-01');
     ok := false;
@@ -59,11 +71,17 @@ begin
   end;
   r := r || format(E'\nB · bail sur le bien de A refusé : %s (attendu true)', ok);
   begin
-    insert into public.biens (user_id, proprietaire_id, nom, quartier, type) values (a, v_prop, 'Intrus', 'Plateau', 'studio');
+    insert into public.biens (user_id, proprietaire_id, nom, quartier, type) values (a, v_prop, 'Intrus', 'Limete', 'studio');
     ok := false;
   exception when insufficient_privilege then ok := true;
   end;
   r := r || format(E'\nB · écrire au nom de A refusé : %s (attendu true)', ok);
+  begin
+    insert into public.depenses (bien_id, categorie, montant) values (v_bien, 'autre', 1);
+    ok := false;
+  exception when foreign_key_violation then ok := true;
+  end;
+  r := r || format(E'\nB · charge sur le bien de A refusée : %s (attendu true)', ok);
   n := public.generer_echeances('2026-12-01');
   r := r || format(E'\nB · échéances générées pour lui : %s (attendu 0)', n);
   execute 'reset role';
@@ -74,6 +92,13 @@ begin
   select count(*) into n from public.rapport_proprietaire(v_jeton, '2026-12-01');
   r := r || format(E'\nanon · bon jeton, biens du rapport : %s (attendu 2)', n);
   r := r || format(E'\nanon · contenu : %s', (select string_agg(row(x.*)::text, ' ; ') from public.rapport_proprietaire(v_jeton, '2026-12-01') x));
+  select count(*) into n from public.quittance(v_quittance);
+  r := r || format(E'\nanon · bonne quittance : %s (attendu 1)', n);
+  r := r || format(E'\nanon · quittance : %s', (select row(x.numero, x.montant, x.total_paye, x.montant_du)::text from public.quittance(v_quittance) x));
+  select count(*) into n from public.quittance(repeat('0', 64));
+  r := r || format(E'\nanon · mauvaise quittance : %s (attendu 0)', n);
+  r := r || format(E'\nanon · reversement : %s (attendu encaissé 75000 avec un paiement daté du jour, charges 10000)',
+    (select string_agg(row(x.*)::text, ' ; ') from public.reversement_proprietaire(v_jeton, current_date) x));
   select count(*) into n from public.rapport_proprietaire(repeat('0', 64), '2026-12-01');
   r := r || format(E'\nanon · mauvais jeton : %s (attendu 0)', n);
   select count(*) into n from public.rapport_proprietaire(left(v_jeton, 20), '2026-12-01');

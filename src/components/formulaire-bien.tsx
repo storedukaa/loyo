@@ -43,15 +43,15 @@ export function FormulaireBien({
       </div>
 
       <fieldset className="flex flex-col gap-4 rounded-lg border border-bordure p-4">
-        <legend className="px-1 text-sm font-medium">Propriétaire</legend>
+        <legend className="px-1 text-sm font-medium">Bailleur</legend>
         <Choix
           nom="proprietaire_id"
-          libelle="Propriétaire du bien"
+          libelle="Bailleur du bien"
           defaut={choix}
           onChange={setChoix}
           options={[
             ...proprietaires.map((p) => ({ valeur: p.id, libelle: p.nom_complet })),
-            { valeur: "nouveau", libelle: "+ Nouveau propriétaire" },
+            { valeur: "nouveau", libelle: "+ Nouveau bailleur" },
           ]}
         />
         {choix === "nouveau" ? (
