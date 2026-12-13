@@ -528,7 +528,7 @@ export async function chargerExemple(): Promise<{ erreur?: string }> {
       { nom_complet: "Jean-Pierre Mukendi", telephone: "+32470000001", pays: "Belgique" },
       { nom_complet: "Christine Kabamba", telephone: "+27820000001", pays: "Afrique du Sud", commission_pct: 8 },
       { nom_complet: "Patrick Ilunga", telephone: "+243810000101", pays: "République démocratique du Congo" },
-    ])
+    ], { defaultToNull: false })
     .select("id, nom_complet");
   if (e1 || !props) return echec;
   const prop = (nom: string) => props.find((p) => p.nom_complet === nom)!.id;
@@ -675,7 +675,7 @@ export async function chargerExemple(): Promise<{ erreur?: string }> {
     }
   });
   if (paiements.length) {
-    const { error } = await supabase.from("paiements_loyer").insert(paiements);
+    const { error } = await supabase.from("paiements_loyer").insert(paiements, { defaultToNull: false });
     if (error) return echec;
   }
 
