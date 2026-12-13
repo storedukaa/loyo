@@ -1,29 +1,32 @@
 @import "tailwindcss";
 
-/* ── Jetons de couleur Loyo ──
-   Un seul accent (bleu pétrole) + des neutres froids, légèrement verts.
+/* ── Jetons de couleur Loyo : « malachite et cuivre » ──
+   La malachite et le cuivre du Katanga, sur un papier porcelaine.
+   Un accent principal (malachite), un accent rare (cuivre : la fenêtre allumée, le loyer reçu).
    Thème clair uniquement. Contrastes mesurés (scripts/contraste.mjs) : AA pour chaque paire texte/fond. */
 :root {
-  /* Papier froid, encre pétrole : un registre net, pas une maquette générique. */
-  --fond: #f5f6f3;
+  --fond: #f7f7f4;
   --surface: #ffffff;
-  --surface-2: #eceee9;
-  --bordure: #dadfd9;
-  --bordure-forte: #bcc4bd;
-  --texte: #13211f;
-  --texte-doux: #55605c;
-  --accent: #0e5a6b;
-  --accent-survol: #0a4654;
+  --surface-2: #efefea;
+  --bordure: #e2e3dd;
+  --bordure-forte: #c6c9c0;
+  --texte: #101915;
+  --texte-doux: #59615c;
+  --accent: #0b5c46;
+  --accent-survol: #084a38;
   --sur-accent: #ffffff;
-  --accent-doux: #dcecee;
-  --accent-texte: #0c5263;
-  --succes: #1b6a39;
-  --succes-doux: #dff0e3;
-  --alerte: #855607;
-  --alerte-doux: #faeed3;
-  --danger: #b0261d;
-  --danger-doux: #fae5e1;
-  --focus: #0e5a6b;
+  --accent-doux: #e2f0e9;
+  --accent-texte: #0a5340;
+  --cuivre: #a3521f;
+  --cuivre-vif: #d27a3c;
+  --cuivre-doux: #f8eadf;
+  --succes: #17683c;
+  --succes-doux: #e0f1e5;
+  --alerte: #835306;
+  --alerte-doux: #faefd6;
+  --danger: #ad2a1f;
+  --danger-doux: #fbe6e2;
+  --focus: #0b5c46;
   color-scheme: light;
 }
 
@@ -40,6 +43,9 @@
   --color-sur-accent: var(--sur-accent);
   --color-accent-doux: var(--accent-doux);
   --color-accent-texte: var(--accent-texte);
+  --color-cuivre: var(--cuivre);
+  --color-cuivre-vif: var(--cuivre-vif);
+  --color-cuivre-doux: var(--cuivre-doux);
   --color-succes: var(--succes);
   --color-succes-doux: var(--succes-doux);
   --color-alerte: var(--alerte);

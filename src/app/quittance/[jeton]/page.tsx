@@ -65,7 +65,7 @@ export default async function PageQuittance({ params }: PageProps<"/quittance/[j
         </p>
         {equivalent ? <p className="mt-2 text-sm text-texte-doux">Soit {equivalent}.</p> : null}
 
-        <dl className="mt-6 divide-y divide-bordure rounded-md border border-bordure">
+        <dl className="mt-6 divide-y divide-bordure rounded-lg border border-bordure">
           <Ligne libelle="Loyer du mois" valeur={formaterMontant(q.montant_du, q.devise)} />
           <Ligne libelle="Payé à ce jour" valeur={formaterMontant(q.total_paye, q.devise)} />
           <Ligne

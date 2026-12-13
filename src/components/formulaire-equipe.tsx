@@ -15,7 +15,7 @@ export function FormulaireInvitation() {
           ].map((r, i) => (
             <label
               key={r.valeur}
-              className="flex cursor-pointer flex-col gap-0.5 rounded-md border border-bordure-forte bg-surface p-3 has-checked:border-accent has-checked:bg-accent-doux has-focus-visible:outline-2 has-focus-visible:outline-focus"
+              className="flex cursor-pointer flex-col gap-0.5 rounded-lg border border-bordure-forte bg-surface p-3 has-checked:border-accent has-checked:bg-accent-doux has-focus-visible:outline-2 has-focus-visible:outline-focus"
             >
               <input type="radio" name="role" value={r.valeur} defaultChecked={i === 0} className="sr-only" />
               <span className="font-medium">{r.titre}</span>

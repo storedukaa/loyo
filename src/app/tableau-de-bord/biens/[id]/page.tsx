@@ -409,7 +409,7 @@ function Garantie({
   const depasse = mois > plafond;
   return (
     <div
-      className={`mt-4 rounded-md border p-3 text-sm ${depasse ? "border-alerte bg-alerte-doux" : "border-bordure bg-fond"}`}
+      className={`mt-4 rounded-lg border p-3 text-sm ${depasse ? "border-alerte bg-alerte-doux" : "border-bordure bg-fond"}`}
     >
       <p>
         <span className="font-medium">Garantie locative : </span>

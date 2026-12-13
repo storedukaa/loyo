@@ -1,3 +1,7 @@
+/**
+ * Icônes Loyo : trait 1.6, coins arrondis, grille 24.
+ * Même langage que le symbole : des fenêtres, une façade, une clé.
+ */
 type P = { className?: string };
 const props = {
   width: 20,
@@ -5,35 +9,41 @@ const props = {
   viewBox: "0 0 24 24",
   fill: "none",
   stroke: "currentColor",
-  strokeWidth: 1.8,
+  strokeWidth: 1.6,
   strokeLinecap: "round" as const,
   strokeLinejoin: "round" as const,
   "aria-hidden": true,
 };
 
+/** Ce mois-ci : un calendrier dont une case est cochée. */
 export const IconeMois = ({ className }: P) => (
   <svg {...props} className={className}>
-    <rect x="3.5" y="5" width="17" height="15" rx="2" />
-    <path d="M3.5 10h17M8 3v4M16 3v4" />
+    <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
+    <path d="M3.5 9.5h17M8.5 3v3.5M15.5 3v3.5" />
+    <path d="m9 15 2 2 4-4" />
   </svg>
 );
+/** Biens : un immeuble à fenêtres, comme le symbole. */
 export const IconeBiens = ({ className }: P) => (
   <svg {...props} className={className}>
-    <path d="M4 10.5 12 4l8 6.5V20H4z" />
-    <path d="M10 20v-5h4v5" />
+    <rect x="5" y="3.5" width="14" height="17" rx="2.5" />
+    <path d="M9 8h.01M15 8h.01M9 12h.01M15 12h.01" strokeWidth="2.4" />
+    <path d="M10.5 20.5v-3.5h3v3.5" />
   </svg>
 );
+/** Locataires : une clé. */
 export const IconeLocataires = ({ className }: P) => (
   <svg {...props} className={className}>
-    <circle cx="9" cy="8" r="3.2" />
-    <path d="M3.5 19.5c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8" />
-    <path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.9c1.3.7 2.2 2.2 2.5 4.6" />
+    <circle cx="8" cy="12" r="3.75" />
+    <path d="M11.75 12H20.5M17.5 12v3M20.5 12v2.25" />
   </svg>
 );
+/** Bailleurs : une personne et son reçu. */
 export const IconeProprietaires = ({ className }: P) => (
   <svg {...props} className={className}>
-    <circle cx="8" cy="12" r="3.5" />
-    <path d="M11.5 12H21M17.5 12v3M20 12v2" />
+    <circle cx="9" cy="8" r="3.25" />
+    <path d="M3.5 19.5c.5-3 2.7-5 5.5-5 1.4 0 2.6.5 3.6 1.3" />
+    <path d="M15 13.5h5.5v7l-1.4-1-1.3 1-1.4-1-1.4 1z" />
   </svg>
 );
 export const IconeWhatsApp = ({ className }: P) => (
@@ -44,7 +54,7 @@ export const IconeWhatsApp = ({ className }: P) => (
 );
 export const IconeSortie = ({ className }: P) => (
   <svg {...props} className={className}>
-    <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10" />
+    <path d="M14 4h3.5A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5H14M10 16l-4-4 4-4M6 12h10" />
   </svg>
 );
 export const IconeChevron = ({ className, sens }: P & { sens: "g" | "d" }) => (

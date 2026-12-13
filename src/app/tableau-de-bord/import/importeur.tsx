@@ -57,7 +57,7 @@ export function Importeur() {
           spellCheck={false}
           autoComplete="off"
           placeholder={"Bien\tQuartier\tBailleur\tLocataire\tTéléphone du locataire\tLoyer\nStudio Lemba\tLemba\tPatrick Ilunga\tJoël Tshibanda\t081 234 5678\t250 $"}
-          className="w-full rounded-md border border-bordure-forte bg-surface p-3 font-mono text-sm text-texte placeholder:text-texte-doux"
+          className="w-full rounded-lg border border-bordure-forte bg-surface p-3 font-mono text-sm text-texte placeholder:text-texte-doux"
         />
         <div className="flex flex-wrap items-center gap-2">
           <label className={`${styleBouton.secondaire} cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-focus`}>
@@ -75,7 +75,7 @@ export function Importeur() {
         </div>
       </div>
 
-      <details className="rounded-md border border-bordure bg-surface p-4 text-sm">
+      <details className="rounded-lg border border-bordure bg-surface p-4 text-sm">
         <summary className="cursor-pointer font-medium">Les colonnes reconnues</summary>
         <ul className="mt-3 grid gap-1 sm:grid-cols-2">
           {(Object.keys(COLONNES) as Colonne[]).map((c) => (
@@ -105,7 +105,7 @@ export function Importeur() {
           {lecture.colonnesIgnorees.length ? (
             <p className="mb-2 text-sm text-texte-doux">Colonnes ignorées : {lecture.colonnesIgnorees.join(", ")}.</p>
           ) : null}
-          <div className="overflow-x-auto rounded-md border border-bordure bg-surface">
+          <div className="overflow-x-auto rounded-lg border border-bordure bg-surface">
             <table className="w-full min-w-[36rem] text-sm">
               <thead className="bg-surface-2 text-left text-xs text-texte-doux">
                 <tr>
@@ -144,7 +144,7 @@ export function Importeur() {
             {(rapport.locataires ?? 0) > 1 ? "s" : ""} créés.
           </Message>
           {rapport.refusees?.length ? (
-            <div className="rounded-md border border-alerte bg-alerte-doux p-4 text-sm">
+            <div className="rounded-lg border border-alerte bg-alerte-doux p-4 text-sm">
               <p className="font-medium">
                 {rapport.refusees.length} ligne{rapport.refusees.length > 1 ? "s" : ""} non importée
                 {rapport.refusees.length > 1 ? "s" : ""}. Corrige-les dans ton tableau et recolle-les seules.

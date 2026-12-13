@@ -10,26 +10,37 @@ export default async function LayoutEspace({ children }: LayoutProps<"/tableau-d
   const { nomAgence, plan } = await lireProfil();
   return (
     <div className="flex min-h-dvh flex-1">
-      <aside className="ne-pas-imprimer sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-bordure bg-surface px-3 py-6 md:flex">
-        <Link href="/tableau-de-bord" className="mb-8 flex min-h-11 items-center rounded-md px-3">
+      <aside className="ne-pas-imprimer sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-bordure bg-surface px-3 py-5 md:flex">
+        <Link href="/tableau-de-bord" className="mb-8 flex min-h-11 items-center rounded-lg px-3">
           <Logo />
         </Link>
         <NavLaterale />
         <div className="mt-auto border-t border-bordure px-3 pt-4">
           <Link
             href="/tableau-de-bord/equipe"
-            className="-mx-2 mb-2 flex min-h-11 items-center rounded-md px-2 text-sm text-texte-doux hover:bg-surface-2 hover:text-texte"
+            className="-mx-2 mb-2 flex min-h-11 items-center rounded-lg px-2 text-sm text-texte-doux hover:bg-surface-2 hover:text-texte"
           >
             Équipe et journal
           </Link>
-          <Link href="/tableau-de-bord/agence" className="block min-h-11 rounded-md hover:underline">
-            <p className="truncate text-sm font-medium">{nomAgence}</p>
-            <p className="text-xs text-texte-doux">Plan {planDe(plan).nom}</p>
+          <Link
+            href="/tableau-de-bord/agence"
+            className="-mx-2 flex min-h-11 items-center gap-3 rounded-lg px-2 py-2 hover:bg-surface-2"
+          >
+            <span
+              aria-hidden
+              className="titre flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent text-sm font-semibold text-sur-accent"
+            >
+              {nomAgence.trim().charAt(0).toUpperCase() || "L"}
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-medium">{nomAgence}</span>
+              <span className="block text-xs text-texte-doux">Plan {planDe(plan).nom}</span>
+            </span>
           </Link>
           <form action={deconnecter} className="mt-3">
             <button
               type="submit"
-              className="-mx-2 flex min-h-11 items-center gap-2 rounded-md px-2 text-sm text-texte-doux hover:bg-surface-2 hover:text-texte"
+              className="-mx-2 flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-texte-doux hover:bg-surface-2 hover:text-texte"
             >
               <IconeSortie /> Se déconnecter
             </button>
@@ -38,14 +49,14 @@ export default async function LayoutEspace({ children }: LayoutProps<"/tableau-d
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="ne-pas-imprimer sticky top-0 z-10 flex h-14 items-center justify-between border-b border-bordure bg-surface px-4 md:hidden">
-          <Link href="/tableau-de-bord" className="flex min-h-11 items-center rounded-md">
+        <header className="ne-pas-imprimer sticky top-0 z-10 flex h-14 items-center justify-between border-b border-bordure bg-surface/90 px-4 backdrop-blur-md md:hidden">
+          <Link href="/tableau-de-bord" className="flex min-h-11 items-center rounded-lg">
             <Logo taille={22} />
           </Link>
           <div className="flex items-center gap-1">
             <Link
               href="/tableau-de-bord/agence"
-              className="flex min-h-11 max-w-40 items-center rounded-md px-2 text-sm text-texte-doux"
+              className="flex min-h-11 max-w-40 items-center rounded-lg px-2 text-sm text-texte-doux"
             >
               <span className="truncate">{nomAgence}</span>
             </Link>
@@ -53,7 +64,7 @@ export default async function LayoutEspace({ children }: LayoutProps<"/tableau-d
               <button
                 type="submit"
                 aria-label="Se déconnecter"
-                className="flex size-11 items-center justify-center rounded-md text-texte-doux hover:bg-surface-2"
+                className="flex size-11 items-center justify-center rounded-lg text-texte-doux hover:bg-surface-2"
               >
                 <IconeSortie />
               </button>

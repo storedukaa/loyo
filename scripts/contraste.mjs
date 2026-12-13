@@ -16,7 +16,8 @@ const paires = [
   ["texte-doux", "fond"], ["texte-doux", "surface"], ["texte-doux", "surface-2"],
   ["sur-accent", "accent"], ["sur-accent", "accent-survol"], ["accent-texte", "surface"], ["accent-texte", "fond"], ["accent-texte", "accent-doux"],
   ["succes", "succes-doux"], ["succes", "surface"], ["alerte", "alerte-doux"], ["alerte", "surface"],
-  ["danger", "danger-doux"], ["danger", "surface"], ["accent", "surface"],
+  ["danger", "danger-doux"], ["danger", "surface"], ["accent", "surface"], ["accent", "fond"],
+  ["cuivre", "surface"], ["cuivre", "fond"], ["cuivre", "cuivre-doux"],
 ];
 let ok = true;
 for (const [nom, t] of [["clair", clair]]) {

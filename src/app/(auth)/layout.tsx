@@ -9,7 +9,7 @@ export default function LayoutAuth({ children }: LayoutProps<"/">) {
   return (
     <div className="grid flex-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div className="flex flex-col items-center px-4 py-10 sm:py-16 lg:justify-center">
-        <Link href="/" className="mb-8 flex min-h-11 items-center rounded-md" aria-label="Loyo, retour à l'accueil">
+        <Link href="/" className="mb-8 flex min-h-11 items-center rounded-lg" aria-label="Loyo, retour à l'accueil">
           <Logo taille={28} />
         </Link>
         <main id="contenu" className="w-full max-w-sm">{children}</main>

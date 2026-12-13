@@ -10,18 +10,20 @@ export const metadata: Metadata = {
 export default function PageTarifs() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-20">
-      <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Tarifs</h1>
-      <p className="mt-3 max-w-2xl text-lg text-texte-doux">
-        Un prix fixe par mois, en dollars américains, payable aussi en mobile money. Pas de frais cachés, pas d&apos;engagement.
+      <h1 className="titre max-w-3xl text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">
+        Un prix fixe, en dollars. Tu commences gratuitement.
+      </h1>
+      <p className="mt-4 max-w-2xl text-lg text-texte-doux">
+        Pas de frais d&apos;installation, pas d&apos;engagement, pas de commission sur tes loyers. Tu changes de plan quand ton portefeuille grandit.
       </p>
       <div className="mt-10">
         <GrilleTarifs />
       </div>
-      <p className="mt-6 text-sm text-texte-doux">
-        Le paiement de l&apos;abonnement en ligne arrive bientôt. En attendant, contacte-nous pour activer le plan Agence.
+      <p className="mt-6 max-w-2xl text-sm text-texte-doux">
+        Tu règles l&apos;abonnement en M-Pesa, Orange Money, Airtel Money ou par carte. Ton plan est activé dès réception du paiement.
       </p>
       <div className="mt-16 grid gap-10 md:grid-cols-[1fr_2fr]">
-        <h2 className="text-2xl font-semibold tracking-tight">Questions fréquentes</h2>
+        <h2 className="titre text-3xl font-semibold tracking-[-0.03em]">Questions fréquentes</h2>
         <Faq />
       </div>
     </div>

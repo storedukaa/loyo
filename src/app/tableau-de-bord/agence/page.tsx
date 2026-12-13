@@ -34,6 +34,19 @@ export default async function PageAgence() {
           Ouvrir
         </LienBouton>
       </Carte>
+      <Carte className="mt-4 flex flex-wrap items-center justify-between gap-3 p-4 sm:p-6">
+        <div>
+          <h2 className="font-semibold">Exporter le registre</h2>
+          <p className="text-sm text-texte-doux">Toutes tes échéances et encaissements, en fichier lisible par Excel.</p>
+        </div>
+        <a
+          href="/tableau-de-bord/export"
+          download
+          className="inline-flex min-h-11 items-center justify-center rounded-lg border border-bordure-forte bg-surface px-4 text-sm font-medium hover:bg-surface-2"
+        >
+          Télécharger le CSV
+        </a>
+      </Carte>
       <Carte className="mt-4 p-4 sm:p-6">
         <h2 className="text-sm font-medium text-texte-doux">Plan actuel</h2>
         <p className="mt-1 text-lg font-semibold">{p.nom}</p>

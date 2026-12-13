@@ -26,7 +26,7 @@ export function FormulaireEncaisser({
           {Object.entries(moyensPaiement).map(([valeur, libelle], i) => (
             <label
               key={valeur}
-              className="flex min-h-11 cursor-pointer items-center rounded-md border border-bordure-forte bg-surface px-3 text-[15px] has-checked:border-accent has-checked:bg-accent-doux has-checked:font-medium has-focus-visible:outline-2 has-focus-visible:outline-focus"
+              className="flex min-h-11 cursor-pointer items-center rounded-lg border border-bordure-forte bg-surface px-3 text-[15px] has-checked:border-accent has-checked:bg-accent-doux has-checked:font-medium has-focus-visible:outline-2 has-focus-visible:outline-focus"
             >
               <input type="radio" name="moyen" value={valeur} defaultChecked={i === 0} className="sr-only" />
               {libelle}

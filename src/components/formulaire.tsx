@@ -40,7 +40,7 @@ export function Formulaire({
 }
 
 const styleChamp =
-  "min-h-11 w-full rounded-md border bg-surface px-3 text-base text-texte placeholder:text-texte-doux sm:text-sm";
+  "min-h-11 w-full rounded-lg border bg-surface px-3 text-base text-texte placeholder:text-texte-doux sm:text-sm";
 
 export function Champ({
   nom,

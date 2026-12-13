@@ -3,11 +3,11 @@ import type { ComponentProps, ReactNode } from "react";
 import { libellesStatut, type Statut } from "@/lib/statuts";
 
 const base =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 text-[15px] font-medium transition-colors disabled:opacity-60 disabled:cursor-not-allowed";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-[15px] font-medium transition-[background-color,box-shadow,transform] duration-150 disabled:opacity-60 disabled:cursor-not-allowed";
 
 export const styleBouton = {
-  principal: `${base} bg-accent text-sur-accent hover:bg-accent-survol active:translate-y-px`,
-  secondaire: `${base} border border-bordure-forte bg-surface text-texte hover:bg-surface-2`,
+  principal: `${base} bg-accent text-sur-accent shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_1px_2px_rgb(16_25_21/0.18)] hover:bg-accent-survol active:translate-y-px`,
+  secondaire: `${base} border border-bordure-forte bg-surface text-texte shadow-[0_1px_2px_rgb(16_25_21/0.06)] hover:bg-surface-2`,
   discret: `${base} text-texte-doux hover:bg-surface-2 hover:text-texte`,
   danger: `${base} border border-bordure-forte bg-surface text-danger hover:bg-danger-doux`,
 } as const;
@@ -40,7 +40,7 @@ const pastilles: Record<Statut, string> = {
 export function BadgeStatut({ statut }: { statut: Statut }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-[13px] font-medium whitespace-nowrap ${stylesStatut[statut]}`}
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[13px] font-medium whitespace-nowrap ${stylesStatut[statut]}`}
     >
       <span className={`size-1.5 rounded-full ${pastilles[statut]}`} aria-hidden="true" />
       {libellesStatut[statut]}
@@ -70,7 +70,7 @@ export function EnTetePage({
 
 export function Carte({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`rounded-lg border border-bordure bg-surface ${className ?? ""}`}>{children}</div>
+    <div className={`rounded-xl border border-bordure bg-surface shadow-[0_1px_2px_rgb(16_25_21/0.04)] ${className ?? ""}`}>{children}</div>
   );
 }
 
@@ -100,7 +100,7 @@ export function Message({ type, children }: { type: "erreur" | "succes" | "info"
         ? "bg-succes-doux text-succes"
         : "bg-accent-doux text-accent-texte";
   return (
-    <p role={type === "erreur" ? "alert" : "status"} className={`rounded-md px-3 py-2.5 text-sm ${s}`}>
+    <p role={type === "erreur" ? "alert" : "status"} className={`rounded-lg px-3 py-2.5 text-sm ${s}`}>
       {children}
     </p>
   );

@@ -17,11 +17,20 @@ export type Fenetre = {
 
 /** Couleur de chaque fenêtre selon le loyer du mois. */
 const vitres: Record<Statut, string> = {
+  payee: "bg-succes-doux border-surface",
+  partielle: "bg-alerte-doux border-surface",
+  en_retard: "bg-danger border-surface",
+  a_venir: "bg-accent-survol border-surface/50",
+  libre: "bg-transparent border-surface/40 border-dashed",
+};
+
+/** Pastilles de la légende, sur fond clair. */
+const pastilles: Record<Statut, string> = {
   payee: "bg-succes-doux border-succes",
   partielle: "bg-alerte-doux border-alerte",
   en_retard: "bg-danger border-danger",
-  a_venir: "bg-surface border-bordure-forte",
-  libre: "bg-surface-2 border-bordure border-dashed",
+  a_venir: "bg-accent-survol border-accent-survol",
+  libre: "bg-surface border-bordure-forte border-dashed",
 };
 
 const pluriels: Record<Statut, string> = {
@@ -66,11 +75,9 @@ export function Facade({
   return (
     <div className={`grid gap-6 ${compacte ? "sm:grid-cols-[auto_minmax(0,1fr)] sm:items-start" : ""}`}>
       <div className={`mx-auto w-full ${compacte ? "sm:w-[min(100%,26rem)]" : "max-w-[19rem]"}`}>
-        {/* Toit */}
-        <div className="mx-3 h-3 rounded-t-sm bg-texte" aria-hidden="true" />
-        <div className="border-x-[6px] border-texte bg-surface-2 px-4 pt-4 sm:px-5">
+        <div className="relative rounded-[22px] bg-accent px-4 pt-5 pb-4 shadow-[0_24px_48px_-28px_rgb(11_92_70/0.7)] sm:px-5">
           <ul
-            className={`grid ${compacte ? "gap-x-2 gap-y-3" : "gap-x-3 gap-y-4"}`}
+            className={`grid ${compacte ? "gap-x-2 gap-y-3" : "gap-x-3 gap-y-3.5"}`}
             style={{ gridTemplateColumns: `repeat(${colonnes}, minmax(0, 1fr))` }}
             aria-label={`Façade de ${enseigne}, une fenêtre par bien`}
           >
@@ -84,30 +91,25 @@ export function Facade({
                     aria-pressed={selectionnee}
                     aria-label={`${f.bien} : ${libellesStatut[f.statut]}`}
                     style={allumage ? { animationDelay: `${150 + i * 70}ms` } : undefined}
-                    className={`${allumage ? "fenetre-allumage " : ""}relative flex min-h-11 w-full flex-col rounded-[3px] border-2 ${compacte ? "aspect-[4/5]" : "aspect-square"} ${vitres[f.statut]} ${
-                      selectionnee ? "outline-2 outline-offset-[3px] outline-texte" : ""
+                    className={`${allumage ? "fenetre-allumage " : ""}relative flex min-h-11 w-full flex-col rounded-md border-2 transition-transform hover:-translate-y-px ${compacte ? "aspect-[4/5]" : "aspect-[5/4]"} ${vitres[f.statut]} ${
+                      selectionnee ? "outline-2 outline-offset-[3px] outline-cuivre-vif" : ""
                     }`}
-                  >
-                    {/* Croisillon de la fenêtre */}
-                    <span className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-surface/80" aria-hidden="true" />
-                    <span className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-surface/80" aria-hidden="true" />
-                  </button>
+                  />
                 </li>
               );
             })}
           </ul>
           {/* Rez-de-chaussée : enseigne et porte */}
-          <div className="mt-5 flex items-end justify-between gap-3 border-t-2 border-texte pt-3">
-            <p className="titre truncate pb-2 text-sm font-semibold">{enseigne}</p>
-            <div className="h-12 w-9 shrink-0 rounded-t-[3px] border-2 border-b-0 border-texte bg-surface-2" aria-hidden="true" />
+          <div className="mt-5 flex items-end justify-between gap-3 border-t border-surface/25 pt-3">
+            <p className="titre truncate pb-1 text-sm font-semibold text-sur-accent">{enseigne}</p>
+            <div className="h-11 w-8 shrink-0 rounded-t-md bg-cuivre-vif" aria-hidden="true" />
           </div>
         </div>
-        <div className="h-2 bg-texte" aria-hidden="true" />
       </div>
 
       <div className={`min-w-0 ${compacte ? "" : "mx-auto w-full max-w-[19rem]"}`}>
         {active ? (
-          <div className="rounded-md border border-bordure bg-surface p-4" aria-live="polite">
+          <div className="rounded-xl border border-bordure bg-surface p-4 shadow-[0_1px_2px_rgb(16_25_21/0.04)]" aria-live="polite">
             {active.locataire ? <p className="text-sm text-texte-doux">{active.bien}</p> : null}
             <p className="titre mt-0.5 text-lg font-semibold">
               {active.locataire ?? (active.statut === "libre" ? `${active.bien}, libre` : active.bien)}
@@ -138,7 +140,7 @@ export function Facade({
             .filter((s) => compte(s) > 0)
             .map((s) => (
               <li key={s} className="flex items-center gap-2">
-                <span className={`size-3 rounded-[2px] border-2 ${vitres[s]}`} aria-hidden="true" />
+                <span className={`size-3 rounded-[3px] border-2 ${pastilles[s]}`} aria-hidden="true" />
                 <span>
                   <span className="chiffres font-medium text-texte">{compte(s)}</span> {compte(s) > 1 ? pluriels[s] : libellesStatut[s].toLowerCase()}
                 </span>

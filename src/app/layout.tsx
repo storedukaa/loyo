@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
+import { Funnel_Display, Funnel_Sans } from "next/font/google";
 import { site } from "@/config/site";
 import "./globals.css";
 
-const titre = Bricolage_Grotesque({ variable: "--font-titre", subsets: ["latin"], display: "swap" });
-const texte = Instrument_Sans({ variable: "--font-texte", subsets: ["latin"], display: "swap" });
+const titre = Funnel_Display({ variable: "--font-titre", subsets: ["latin"], display: "swap" });
+const texte = Funnel_Sans({ variable: "--font-texte", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: `${site.nom}, ${site.slogan.toLowerCase()}`, template: `%s | ${site.nom}` },
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   applicationName: site.nom,
 };
 
-export const viewport: Viewport = { themeColor: "#f5f6f3", colorScheme: "light" };
+export const viewport: Viewport = { themeColor: "#f7f7f4", colorScheme: "light" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
