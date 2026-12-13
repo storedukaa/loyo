@@ -18,8 +18,8 @@ export const site = {
       resume: "Pour essayer Loyo sur quelques logements.",
       inclus: [
         "Jusqu'à 5 biens",
-        "Tableau des loyers du mois",
-        "Relance WhatsApp en un clic",
+        "Loyers en USD et en CDF, la façade du mois",
+        "Relances et quittances sur WhatsApp",
         "Rapport en ligne pour chaque bailleur",
       ],
     },
@@ -30,9 +30,9 @@ export const site = {
       resume: "Pour une agence qui gère son portefeuille au quotidien.",
       inclus: [
         "Jusqu'à 60 biens",
-        "Tout ce qui est dans Découverte",
-        "Historique des échéances par bien",
-        "Assistance par WhatsApp",
+        "Garanties, arriérés, charges et reversements",
+        "Équipe de gérants et d'agents, journal",
+        "Import de ton fichier Excel, assistance WhatsApp",
       ],
     },
   },

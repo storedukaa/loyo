@@ -33,6 +33,16 @@ const comparaison = [
     avant: "Des appels depuis Bruxelles ou Johannesburg, des captures d'écran.",
     apres: "Il ouvre son lien quand il veut et voit l'état de chaque bien.",
   },
+  {
+    tache: "Reverser au bailleur",
+    avant: "Un calcul à la main : loyers, commission, gardien, groupe, réparations.",
+    apres: "Commission et charges déduites, le montant à reverser est prêt, devise par devise.",
+  },
+  {
+    tache: "Remettre une quittance",
+    avant: "Un carnet à souches, quand il en reste.",
+    apres: "Une quittance numérotée, envoyée sur WhatsApp, imprimable en PDF.",
+  },
 ];
 
 export default function Accueil() {

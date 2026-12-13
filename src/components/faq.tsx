@@ -15,7 +15,7 @@ export const questions = [
   },
   {
     q: "Les locataires peuvent-ils payer en ligne ?",
-    r: "Pas encore. Loyo suit les paiements reçus par M-Pesa, Orange Money, Airtel Money, virement ou espèces : tu les enregistres en deux touches et le reçu part sur WhatsApp. Le paiement en ligne viendra ensuite.",
+    r: "Pas encore. Loyo suit les paiements reçus par M-Pesa, Orange Money, Airtel Money, virement ou espèces : tu les enregistres en deux touches et la quittance numérotée part sur WhatsApp. Le paiement en ligne viendra ensuite.",
   },
   {
     q: "Loyo garde-t-il l'argent des loyers ou des garanties ?",
@@ -30,8 +30,12 @@ export const questions = [
     r: `Non. Le plan ${site.plans.gratuit.nom} est gratuit jusqu'à ${site.plans.gratuit.limiteBiens} biens, sans carte bancaire. Le plan ${site.plans.pro.nom} se paie au mois et s'arrête quand tu veux.`,
   },
   {
-    q: "Plusieurs collaborateurs peuvent-ils utiliser le même compte ?",
-    r: "Pour l'instant, un compte correspond à une agence et à un accès. Les accès multiples par agence font partie des prochaines étapes.",
+    q: "Mes agents peuvent-ils travailler avec moi ?",
+    r: "Oui. Tu invites chaque agent ou gérant par un lien envoyé sur WhatsApp. Chacun a son propre compte, toute l'agence voit les mêmes loyers. Un agent encaisse et relance, mais ne supprime rien. Le journal montre qui a fait quoi.",
+  },
+  {
+    q: "Je tiens tout dans un fichier Excel. Faut-il tout ressaisir ?",
+    r: "Non. Copie ton tableau dans Excel et colle-le dans Loyo : les biens, les bailleurs et les baux en cours sont créés en une fois. Tu vois un aperçu avant d'importer, et les lignes incomplètes te sont signalées.",
   },
 ];
 
