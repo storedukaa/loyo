@@ -11,15 +11,26 @@ export const exigerUtilisateur = cache(async () => {
   return { supabase, user: data.user };
 });
 
-/** Profil de l'agence connectée (nom, plan). */
+/**
+ * Profil de l'agence du compte connecté (la sienne, ou celle de l'équipe qu'il a rejointe)
+ * et son rôle : gérant (titulaire ou membre gérant) ou agent.
+ */
 export const lireProfil = cache(async () => {
   const { supabase, user } = await exigerUtilisateur();
+  const [{ data: agence }, { data: gerant }] = await Promise.all([
+    supabase.rpc("agence_courante"),
+    supabase.rpc("est_gerant"),
+  ]);
+  const agenceId = agence ?? user.id;
   const { data } = await supabase
     .from("profils")
     .select("nom_agence, plan, telephone, adresse, ville")
-    .eq("user_id", user.id)
+    .eq("user_id", agenceId)
     .maybeSingle();
   return {
+    agenceId,
+    titulaire: agenceId === user.id,
+    gerant: gerant !== false,
     nomAgence: data?.nom_agence ?? "Mon agence",
     plan: data?.plan ?? "gratuit",
     telephone: data?.telephone ?? null,
@@ -27,3 +38,9 @@ export const lireProfil = cache(async () => {
     ville: data?.ville ?? "Kinshasa",
   };
 });
+
+/** Réservé aux gérants : renvoie un message d'erreur pour un agent. */
+export async function exigerGerant(): Promise<string | null> {
+  const { gerant } = await lireProfil();
+  return gerant ? null : "Action réservée aux gérants de l'agence.";
+}

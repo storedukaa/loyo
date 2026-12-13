@@ -3,6 +3,8 @@ do $$
 declare
   a uuid := gen_random_uuid();
   b uuid := gen_random_uuid();
+  c uuid := gen_random_uuid();
+  v_invit text; v_res text;
   v_prop uuid; v_bien uuid; v_bien2 uuid; v_loc uuid; v_bail uuid; v_jeton text;
   v_locb uuid; n integer; r text := ''; v_quittance text; v_num integer;
   ok boolean;
@@ -10,7 +12,8 @@ begin
   insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data, created_at, updated_at)
   values
     (a, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'test-a@loyo.invalid', '{"nom_agence":"Agence A"}', now(), now()),
-    (b, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'test-b@loyo.invalid', '{"nom_agence":"Agence B"}', now(), now());
+    (b, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'test-b@loyo.invalid', '{"nom_agence":"Agence B"}', now(), now()),
+    (c, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'test-c@loyo.invalid', '{"nom_agence":"Agent C"}', now(), now());
 
   -- ── A crée ses données ──
   perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
@@ -39,6 +42,7 @@ begin
   exception when insufficient_privilege then ok := true;
   end;
   r := r || format(E'\nA · modifier un numéro de quittance refusé : %s (attendu true)', ok);
+  insert into public.invitations (role) values ('agent') returning jeton into v_invit;
   begin
     insert into public.profils (user_id, plan) values (a, 'pro');
     ok := false;
@@ -84,6 +88,54 @@ begin
   r := r || format(E'\nB · charge sur le bien de A refusée : %s (attendu true)', ok);
   n := public.generer_echeances('2026-12-01');
   r := r || format(E'\nB · échéances générées pour lui : %s (attendu 0)', n);
+  execute 'reset role';
+
+  -- ── B essaie d'utiliser l'invitation de A (B a déjà ses données) ──
+  perform set_config('request.jwt.claims', json_build_object('sub', b, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  select count(*) into n from public.invitations;
+  r := r || format(E'\nB · invitations de A vues : %s (attendu 0)', n);
+  execute 'reset role';
+
+  -- ── C rejoint A comme agent ──
+  perform set_config('request.jwt.claims', json_build_object('sub', c, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  v_res := public.rejoindre_agence(v_invit);
+  r := r || format(E'\nC · rejoindre A : %s (attendu ok)', v_res);
+  v_res := public.rejoindre_agence(v_invit);
+  r := r || format(E'\nC · réutiliser le lien : %s (attendu deja_membre)', v_res);
+  select count(*) into n from public.biens;
+  r := r || format(E'\nC · voit les biens de A : %s (attendu 2)', n);
+  insert into public.paiements_loyer (echeance_id, montant, moyen) select id, 1000, 'airtel_money' from public.echeances limit 1;
+  get diagnostics n = row_count;
+  r := r || format(E'\nC · encaisse pour A : %s (attendu 1)', n);
+  delete from public.biens where id = v_bien2;
+  get diagnostics n = row_count;
+  r := r || format(E'\nC (agent) · supprime un bien : %s (attendu 0)', n);
+  update public.proprietaires set nom_complet = 'Changé' where id = v_prop;
+  get diagnostics n = row_count;
+  r := r || format(E'\nC (agent) · modifie un bailleur : %s (attendu 0)', n);
+  select count(*) into n from public.journal;
+  r := r || format(E'\nC (agent) · lit le journal : %s (attendu 0)', n);
+  begin
+    insert into public.invitations (role) values ('gerant');
+    ok := false;
+  exception when insufficient_privilege then ok := true;
+  end;
+  r := r || format(E'\nC (agent) · crée une invitation refusé : %s (attendu true)', ok);
+  execute 'reset role';
+
+  perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  select count(*) into n from public.journal;
+  r := r || format(E'\nA · lignes du journal : %s (attendu au moins 6)', n);
+  r := r || format(E'\nA · dernier geste de C : %s', (select detail || ' par ' || auteur_email from public.journal where auteur = c order by id desc limit 1));
+  execute 'reset role';
+
+  perform set_config('request.jwt.claims', json_build_object('sub', b, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  select (select count(*) from public.journal) + (select count(*) from public.membres) into n;
+  r := r || format(E'\nB · journal et membres de A vus : %s (attendu 0)', n);
   execute 'reset role';
 
   -- ── anon et le rapport ──

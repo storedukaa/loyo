@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BoutonConfirmer } from "@/components/actions-client";
 import { Carte, EnTetePage, EtatVide, LienBouton } from "@/components/ui";
-import { exigerUtilisateur } from "@/lib/auth";
+import { exigerUtilisateur, lireProfil } from "@/lib/auth";
 import { aujourdhui, formaterTelephone, formaterTotaux } from "@/lib/format";
 import { supprimerLocataire } from "../actions";
 
@@ -10,6 +10,7 @@ export const metadata: Metadata = { title: "Locataires" };
 
 export default async function PageLocataires() {
   const { supabase } = await exigerUtilisateur();
+  const { gerant } = await lireProfil();
   const [{ data }, { data: impayes }] = await Promise.all([
     supabase
       .from("locataires")
@@ -74,7 +75,7 @@ export default async function PageLocataires() {
                     <LienBouton href={`/tableau-de-bord/locataires/${l.id}/modifier`} variante="secondaire">
                       Modifier
                     </LienBouton>
-                    {!aHistorique ? (
+                    {gerant && !aHistorique ? (
                       <BoutonConfirmer
                         action={supprimerLocataire.bind(null, l.id)}
                         question={`Supprimer ${l.nom_complet} ?`}

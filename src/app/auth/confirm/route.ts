@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { creerClientServeur } from "@/lib/supabase/server";
+import { lireSuite } from "@/lib/validation";
 
 const TYPES: EmailOtpType[] = ["signup", "invite", "magiclink", "recovery", "email_change", "email"];
 
@@ -10,6 +11,7 @@ export async function GET(requete: NextRequest) {
   const tokenHash = searchParams.get("token_hash");
   const type = searchParams.get("type") as EmailOtpType | null;
   const code = searchParams.get("code");
+  const suite = lireSuite(searchParams.get("suite"));
   const cible = requete.nextUrl.clone();
   cible.search = "";
 
@@ -29,7 +31,7 @@ export async function GET(requete: NextRequest) {
   }
 
   if (ok) {
-    cible.pathname = "/tableau-de-bord";
+    cible.pathname = suite ?? "/tableau-de-bord";
   } else {
     // Lien ouvert sur un autre appareil : l'e-mail est confirmé, il suffit de se connecter.
     cible.pathname = "/connexion";

@@ -46,6 +46,24 @@ export type Database = {
           { foreignKeyName: "echeances_bail_id_user_id_fkey"; columns: ["bail_id", "user_id"]; isOneToOne: false; referencedRelation: "baux"; referencedColumns: ["id", "user_id"] },
         ];
       };
+      membres: {
+        Row: { id: string; agence_id: string; membre_id: string; role: string; email: string; cree_le: string };
+        Insert: never;
+        Update: { role?: string };
+        Relationships: [];
+      };
+      invitations: {
+        Row: { id: string; user_id: string; role: string; jeton: string; expire_le: string; utilisee_le: string | null; cree_le: string };
+        Insert: { role?: string; user_id?: string };
+        Update: never;
+        Relationships: [];
+      };
+      journal: {
+        Row: { id: number; user_id: string; auteur: string | null; auteur_email: string | null; action: string; detail: string; cree_le: string };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       locataires: {
         Row: { cree_le: string; id: string; nom_complet: string; telephone: string; user_id: string };
         Insert: { cree_le?: string; id?: string; nom_complet: string; telephone: string; user_id?: string };
@@ -86,6 +104,10 @@ export type Database = {
     };
     Functions: {
       generer_echeances: { Args: { p_mois: string }; Returns: number };
+      agence_courante: { Args: never; Returns: string };
+      est_gerant: { Args: never; Returns: boolean };
+      rejoindre_agence: { Args: { p_jeton: string }; Returns: string };
+      invitation_agence: { Args: { p_jeton: string }; Returns: { agence: string | null; role: string; valide: boolean }[] };
       quittance: {
         Args: { p_jeton: string };
         Returns: {

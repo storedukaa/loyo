@@ -171,3 +171,8 @@ export function messageErreurBase(code: string | undefined, defaut: string): str
       return defaut;
   }
 }
+
+/** Page où revenir après connexion : seules les invitations d'équipe sont acceptées. */
+export function lireSuite(v: unknown): string | null {
+  return typeof v === "string" && /^\/rejoindre\/[0-9a-f]{32,128}$/i.test(v) ? v : null;
+}

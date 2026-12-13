@@ -16,6 +16,12 @@ export default async function LayoutEspace({ children }: LayoutProps<"/tableau-d
         </Link>
         <NavLaterale />
         <div className="mt-auto border-t border-bordure px-3 pt-4">
+          <Link
+            href="/tableau-de-bord/equipe"
+            className="-mx-2 mb-2 flex min-h-11 items-center rounded-md px-2 text-sm text-texte-doux hover:bg-surface-2 hover:text-texte"
+          >
+            Équipe et journal
+          </Link>
           <Link href="/tableau-de-bord/agence" className="block min-h-11 rounded-md hover:underline">
             <p className="truncate text-sm font-medium">{nomAgence}</p>
             <p className="text-xs text-texte-doux">Plan {planDe(plan).nom}</p>

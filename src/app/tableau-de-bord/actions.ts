@@ -3,7 +3,7 @@
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { exigerUtilisateur, lireProfil } from "@/lib/auth";
+import { exigerGerant, exigerUtilisateur, lireProfil } from "@/lib/auth";
 import { planDe } from "@/config/site";
 import { aujourdhui, decalerMois, moisCourant } from "@/lib/format";
 import {
@@ -120,6 +120,8 @@ export async function creerProprietaire(_: EtatFormulaire, form: FormData): Prom
 
 export async function modifierProprietaire(_: EtatFormulaire, form: FormData): Promise<EtatFormulaire> {
   const { supabase } = await exigerUtilisateur();
+  const refus = await exigerGerant();
+  if (refus) return { erreur: refus };
   const id = lireId(form, "id");
   if (!id) return { erreur: "Bailleur introuvable." };
   const e = new ErreursChamps();
@@ -144,6 +146,8 @@ export async function modifierProprietaire(_: EtatFormulaire, form: FormData): P
 
 export async function supprimerProprietaire(id: string): Promise<{ erreur?: string }> {
   const { supabase } = await exigerUtilisateur();
+  const refus = await exigerGerant();
+  if (refus) return { erreur: refus };
   if (!estUuid(id)) return { erreur: "Bailleur introuvable." };
   const { count } = await supabase
     .from("biens")
@@ -160,6 +164,8 @@ export async function supprimerProprietaire(id: string): Promise<{ erreur?: stri
 /** Nouveau jeton : l'ancien lien cesse immédiatement de fonctionner. */
 export async function regenererLien(id: string): Promise<{ erreur?: string }> {
   const { supabase } = await exigerUtilisateur();
+  const refus = await exigerGerant();
+  if (refus) return { erreur: refus };
   if (!estUuid(id)) return { erreur: "Bailleur introuvable." };
   const jeton = randomBytes(32).toString("hex");
   const { data, error } = await supabase
@@ -260,6 +266,8 @@ export async function modifierBien(_: EtatFormulaire, form: FormData): Promise<E
 
 export async function supprimerBien(id: string): Promise<{ erreur?: string }> {
   const { supabase } = await exigerUtilisateur();
+  const refus = await exigerGerant();
+  if (refus) return { erreur: refus };
   if (!estUuid(id)) return { erreur: "Bien introuvable." };
   const { count } = await supabase
     .from("baux")
@@ -412,6 +420,8 @@ export async function ajouterDepense(_: EtatFormulaire, form: FormData): Promise
 
 export async function supprimerDepense(id: string): Promise<{ erreur?: string }> {
   const { supabase } = await exigerUtilisateur();
+  const refus = await exigerGerant();
+  if (refus) return { erreur: refus };
   if (!estUuid(id)) return { erreur: "Charge introuvable." };
   const { error } = await supabase.from("depenses").delete().eq("id", id);
   if (error) return { erreur: "La charge n'a pas été supprimée. Réessaie." };
@@ -460,6 +470,8 @@ export async function modifierLocataire(_: EtatFormulaire, form: FormData): Prom
 
 export async function supprimerLocataire(id: string): Promise<{ erreur?: string }> {
   const { supabase } = await exigerUtilisateur();
+  const refus = await exigerGerant();
+  if (refus) return { erreur: refus };
   if (!estUuid(id)) return { erreur: "Locataire introuvable." };
   const { count } = await supabase
     .from("baux")
@@ -477,7 +489,10 @@ export async function supprimerLocataire(id: string): Promise<{ erreur?: string 
 // Agence
 // ─────────────────────────────────────────────────────────────
 export async function renommerAgence(_: EtatFormulaire, form: FormData): Promise<EtatFormulaire> {
-  const { supabase, user } = await exigerUtilisateur();
+  const { supabase } = await exigerUtilisateur();
+  const refus = await exigerGerant();
+  if (refus) return { erreur: refus };
+  const { agenceId } = await lireProfil();
   const e = new ErreursChamps();
   const nom = lireTexte(form, "nom_agence", e, { libelle: "Nom de l'agence", max: 80 });
   const telephone = lireTelephone(form, "telephone", e, { requis: false });
@@ -487,7 +502,7 @@ export async function renommerAgence(_: EtatFormulaire, form: FormData): Promise
   const { error } = await supabase
     .from("profils")
     .update({ nom_agence: nom, telephone, adresse, ville })
-    .eq("user_id", user.id);
+    .eq("user_id", agenceId);
   if (error) return { erreur: "Les informations n'ont pas été enregistrées. Réessaie." };
   rafraichir();
   return { succes: "Informations de l'agence enregistrées." };

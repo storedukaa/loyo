@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { creerClientServeur } from "@/lib/supabase/server";
 import { origine } from "@/lib/origine";
-import { ErreursChamps, lireEmail, lireTexte, type EtatFormulaire } from "@/lib/validation";
+import { ErreursChamps, lireEmail, lireSuite, lireTexte, type EtatFormulaire } from "@/lib/validation";
 
 function lireMotDePasse(form: FormData, e: ErreursChamps): string | null {
   const v = form.get("mot_de_passe");
@@ -23,6 +23,7 @@ export async function inscrire(_: EtatFormulaire, form: FormData): Promise<EtatF
   const email = lireEmail(form, "email", e, { requis: true });
   const mdp = lireMotDePasse(form, e);
   if (!e.vide || !nomAgence || !email || !mdp) return e.etat();
+  const suite = lireSuite(form.get("suite"));
 
   const supabase = await creerClientServeur();
   const { data, error } = await supabase.auth.signUp({
@@ -30,7 +31,7 @@ export async function inscrire(_: EtatFormulaire, form: FormData): Promise<EtatF
     password: mdp,
     options: {
       data: { nom_agence: nomAgence },
-      emailRedirectTo: `${await origine()}/auth/confirm`,
+      emailRedirectTo: `${await origine()}/auth/confirm${suite ? `?suite=${encodeURIComponent(suite)}` : ""}`,
     },
   });
 
@@ -41,7 +42,7 @@ export async function inscrire(_: EtatFormulaire, form: FormData): Promise<EtatF
     return { erreur: "L'inscription n'a pas abouti. Réessaie dans un instant." };
   }
 
-  if (data.session) redirect("/tableau-de-bord");
+  if (data.session) redirect(suite ?? "/tableau-de-bord");
   return {
     succes: `C'est presque fini : ouvre l'e-mail envoyé à ${email} et clique sur le lien pour activer ton compte.`,
   };
@@ -65,7 +66,7 @@ export async function connecter(_: EtatFormulaire, form: FormData): Promise<Etat
       return { erreur: "Le serveur ne répond pas. Vérifie ta connexion et réessaie." };
     return { erreur: "E-mail ou mot de passe incorrect." };
   }
-  redirect("/tableau-de-bord");
+  redirect(lireSuite(form.get("suite")) ?? "/tableau-de-bord");
 }
 
 export async function deconnecter() {
