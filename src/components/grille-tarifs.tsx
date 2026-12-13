@@ -20,7 +20,7 @@ export function GrilleTarifs() {
       <article className="relative flex flex-col rounded-2xl bg-accent p-6 text-sur-accent shadow-[0_24px_48px_-24px_rgb(11_92_70/0.55)] sm:p-8">
         <div className="flex items-center justify-between gap-3">
           <h3 className="titre text-xl font-semibold">{pro.nom}</h3>
-          <span className="rounded-full bg-cuivre-doux px-2.5 py-0.5 text-[13px] font-medium text-cuivre">Le plus choisi</span>
+          <span className="rounded-full bg-cuivre-doux px-2.5 py-0.5 text-[13px] font-medium text-cuivre">Recommandé</span>
         </div>
         <p className="mt-1 text-[15px] text-sur-accent/80">{pro.resume}</p>
         <p className="titre chiffres mt-8 text-5xl font-semibold tracking-[-0.03em]">{formaterPrix(pro.prix)}</p>
