@@ -18,7 +18,7 @@ export async function rejoindre(jeton: string): Promise<{ erreur?: string }> {
   if (typeof jeton !== "string" || !/^[0-9a-f]{32,128}$/i.test(jeton)) return { erreur: MESSAGES.invalide };
   const { data, error } = await supabase.rpc("rejoindre_agence", { p_jeton: jeton });
   if (error) return { erreur: "Impossible de rejoindre l'équipe. Réessaie." };
-  if (data !== "ok") return { erreur: MESSAGES[data] ?? MESSAGES.invalide };
+  if (data !== "ok" && data !== "deja_ici") return { erreur: MESSAGES[data] ?? MESSAGES.invalide };
   revalidatePath("/tableau-de-bord", "layout");
   redirect("/tableau-de-bord");
 }

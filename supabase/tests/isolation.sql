@@ -8,6 +8,7 @@ declare
   v_prop uuid; v_bien uuid; v_bien2 uuid; v_loc uuid; v_bail uuid; v_jeton text;
   v_locb uuid; n integer; r text := ''; v_quittance text; v_num integer;
   ok boolean;
+  d uuid := gen_random_uuid(); dp uuid; db uuid; db2 uuid; dl uuid; dl2 uuid; etape text;
 begin
   insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data, created_at, updated_at)
   values
@@ -103,7 +104,7 @@ begin
   v_res := public.rejoindre_agence(v_invit);
   r := r || format(E'\nC · rejoindre A : %s (attendu ok)', v_res);
   v_res := public.rejoindre_agence(v_invit);
-  r := r || format(E'\nC · réutiliser le lien : %s (attendu deja_membre)', v_res);
+  r := r || format(E'\nC · réutiliser le lien : %s (attendu deja_ici)', v_res);
   select count(*) into n from public.biens;
   r := r || format(E'\nC · voit les biens de A : %s (attendu 2)', n);
   insert into public.paiements_loyer (echeance_id, montant, moyen) select id, 1000, 'airtel_money' from public.echeances limit 1;
@@ -168,6 +169,53 @@ begin
     r := r || E'\nanon · generer_echeances : refusée (attendu)';
   end;
   execute 'reset role';
+
+  -- ── Rejeu du chargement de l'exemple (agence D) ──
+  insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data, created_at, updated_at)
+  values (d, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'test-d@loyo.invalid', '{"nom_agence":"Agence D"}', now(), now());
+  perform set_config('request.jwt.claims', json_build_object('sub', d, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  begin
+    etape := 'proprietaires';
+    insert into public.proprietaires (nom_complet, telephone, pays, commission_pct) values ('Christine Kabamba', '+27820000001', 'Afrique du Sud', 8) returning id into dp;
+    etape := 'biens';
+    insert into public.biens (nom, quartier, type, proprietaire_id) values ('Villa Ma Campagne', 'Ngaliema', 'villa', dp) returning id into db;
+    insert into public.biens (nom, quartier, type, proprietaire_id) values ('Studio Bandal', 'Bandalungwa', 'studio', dp) returning id into db2;
+    etape := 'locataires';
+    insert into public.locataires (nom_complet, telephone) values ('Grâce Mbuyi', '+243810000002') returning id into dl;
+    insert into public.locataires (nom_complet, telephone) values ('Bienvenu Kabongo', '+243810000008') returning id into dl2;
+    etape := 'baux';
+    insert into public.baux (bien_id, locataire_id, loyer_mensuel, jour_echeance, debut, devise, garantie_montant, garantie_recue_le)
+      values (db, dl, 1500, 5, '2025-10-01', 'USD', 4500, '2025-10-01');
+    etape := 'bail terminé';
+    insert into public.baux (bien_id, locataire_id, loyer_mensuel, jour_echeance, debut, fin, devise, garantie_montant, garantie_recue_le)
+      values (db2, dl2, 300, 5, '2025-10-01', '2026-11-28', 'USD', 900, '2025-10-01');
+    etape := 'depenses';
+    insert into public.depenses (bien_id, categorie, libelle, montant, devise, faite_le)
+      values (db, 'gardiennage', 'Gardien', 150, 'USD', '2026-12-01'), (db, 'electricite', 'SNEL', 95000, 'CDF', '2026-11-15');
+    etape := 'echeances';
+    perform public.generer_echeances('2026-10-01');
+    perform public.generer_echeances('2026-11-01');
+    perform public.generer_echeances('2026-12-01');
+    etape := 'paiements';
+    insert into public.paiements_loyer (echeance_id, montant, paye_le, moyen, taux_cdf, note)
+      select id, montant_du, date_limite, 'm_pesa', 2850, null from public.echeances where mois < '2026-12-01';
+    select count(*) into n from public.paiements_loyer;
+    r := r || format(E'\nD · exemple rejoué sans erreur, %s paiements', n);
+  exception when others then
+    r := r || format(E'\nD · exemple ÉCHOUE à l''étape %s : %s', etape, sqlerrm);
+  end;
+  execute 'reset role';
+
+  -- ── État du compte de test E2E ──
+  select format('proprietaires %s, biens %s, locataires %s, baux %s, echeances %s, paiements %s',
+    (select count(*) from public.proprietaires where user_id = 'd0253478-ba9a-4a14-acfe-44d872b1bed9'),
+    (select count(*) from public.biens where user_id = 'd0253478-ba9a-4a14-acfe-44d872b1bed9'),
+    (select count(*) from public.locataires where user_id = 'd0253478-ba9a-4a14-acfe-44d872b1bed9'),
+    (select count(*) from public.baux where user_id = 'd0253478-ba9a-4a14-acfe-44d872b1bed9'),
+    (select count(*) from public.echeances where user_id = 'd0253478-ba9a-4a14-acfe-44d872b1bed9'),
+    (select count(*) from public.paiements_loyer where user_id = 'd0253478-ba9a-4a14-acfe-44d872b1bed9')) into v_res;
+  r := r || E'\nCompte E2E · ' || v_res;
 
   raise exception 'RÉSULTATS (tout est annulé) :%', r;
 end;
