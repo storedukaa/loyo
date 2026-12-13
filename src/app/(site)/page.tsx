@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { FacadeDemo } from "@/components/facade-demo";
 import { Faq } from "@/components/faq";
@@ -5,6 +6,8 @@ import { GrilleTarifs } from "@/components/grille-tarifs";
 import { RegistreDemo } from "@/components/registre-demo";
 import { BadgeStatut, LienBouton } from "@/components/ui";
 import { site } from "@/config/site";
+import { visuels } from "@/config/visuels";
+import { VideoFacade } from "@/components/video-facade";
 import { formaterMontant } from "@/lib/format";
 
 const comparaison = [
@@ -73,6 +76,13 @@ export default function Accueil() {
           <p className="mt-4 text-center text-sm text-texte-doux lg:text-left">Touche une fenêtre pour voir le loyer du bien.</p>
         </div>
       </section>
+
+      <figure className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
+        <VideoFacade />
+        <figcaption className="mt-3 max-w-2xl text-sm text-texte-doux">
+          Dans Loyo, chaque appartement de l&apos;immeuble est une fenêtre, et sa couleur dit où en est son loyer.
+        </figcaption>
+      </figure>
 
       <section className="mx-auto max-w-6xl px-4 pb-4 sm:px-6">
         <RegistreDemo />
@@ -183,6 +193,48 @@ export default function Accueil() {
           </Etape>
         </ol>
       </section>
+
+      {visuels.gerante && visuels.proprietaire ? (
+        <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6 md:pb-28">
+          <h2 className="max-w-2xl text-3xl leading-tight font-semibold sm:text-4xl">
+            À Kinshasa ou à Paris, les mêmes chiffres.
+          </h2>
+          <p className="mt-4 max-w-2xl text-texte-doux">
+            Beaucoup de bailleurs vivent à Bruxelles, Paris ou Johannesburg. Ils confient leurs biens à l&apos;agence qui leur
+            montre tout, sans qu&apos;ils aient à appeler.
+          </p>
+          <div className="mt-10 grid gap-6 sm:grid-cols-2">
+            <figure>
+              <Image
+                src={visuels.gerante.src}
+                alt={visuels.gerante.alt}
+                width={visuels.gerante.largeur}
+                height={visuels.gerante.hauteur}
+                sizes="(min-width: 1152px) 550px, (min-width: 640px) 50vw, 100vw"
+                className="aspect-[4/5] w-full rounded-xl object-cover"
+              />
+              <figcaption className="mt-3 text-[15px]">
+                <span className="font-semibold">L&apos;agence</span> encaisse, note le moyen de paiement et envoie la quittance
+                numérotée sur WhatsApp.
+              </figcaption>
+            </figure>
+            <figure>
+              <Image
+                src={visuels.proprietaire.src}
+                alt={visuels.proprietaire.alt}
+                width={visuels.proprietaire.largeur}
+                height={visuels.proprietaire.hauteur}
+                sizes="(min-width: 1152px) 550px, (min-width: 640px) 50vw, 100vw"
+                className="aspect-[4/5] w-full rounded-xl object-cover"
+              />
+              <figcaption className="mt-3 text-[15px]">
+                <span className="font-semibold">Le bailleur</span> ouvre son lien : loyers réglés, retards, charges et montant à
+                lui reverser.
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+      ) : null}
 
       <section className="border-y border-bordure bg-surface" id="tarifs">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 md:py-28">
