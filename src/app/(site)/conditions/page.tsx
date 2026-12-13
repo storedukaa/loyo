@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageLegale } from "@/components/page-legale";
 import { site } from "@/config/site";
-import { formaterMontant } from "@/lib/format";
+import { formaterPrix } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Conditions d'utilisation" };
 
@@ -19,7 +19,7 @@ export default function Conditions() {
         <h2>Plans et prix</h2>
         <p>
           Plan {site.plans.gratuit.nom} : gratuit, jusqu&apos;à {site.plans.gratuit.limiteBiens} biens. Plan{" "}
-          {site.plans.pro.nom} : {formaterMontant(site.plans.pro.prix)} par mois, jusqu&apos;à {site.plans.pro.limiteBiens}{" "}
+          {site.plans.pro.nom} : {formaterPrix(site.plans.pro.prix)} par mois, jusqu&apos;à {site.plans.pro.limiteBiens}{" "}
           biens, sans engagement. Au-delà : sur devis.
         </p>
       </section>

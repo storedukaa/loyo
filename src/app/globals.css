@@ -90,3 +90,21 @@ h3,
     display: none !important;
   }
 }
+
+/* Accueil : les fenêtres de la façade s'allument une à une, une seule fois. */
+@keyframes allumage {
+  from {
+    opacity: 0.12;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.fenetre-allumage {
+  animation: allumage 0.45s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fenetre-allumage {
+    animation: none;
+  }
+}

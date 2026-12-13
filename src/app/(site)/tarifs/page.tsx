@@ -4,7 +4,7 @@ import { GrilleTarifs } from "@/components/grille-tarifs";
 
 export const metadata: Metadata = {
   title: "Tarifs",
-  description: "Loyo est gratuit jusqu'à 5 biens. Le plan Agence coûte 15 000 FCFA par mois jusqu'à 40 biens, sans engagement.",
+  description: "Loyo est gratuit jusqu'à 5 biens. Le plan Agence coûte 49 USD par mois jusqu'à 60 biens, sans engagement.",
 };
 
 export default function PageTarifs() {
@@ -12,7 +12,7 @@ export default function PageTarifs() {
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-20">
       <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Tarifs</h1>
       <p className="mt-3 max-w-2xl text-lg text-texte-doux">
-        Un prix fixe par mois, en FCFA. Pas de frais cachés, pas d&apos;engagement.
+        Un prix fixe par mois, en dollars américains, payable aussi en mobile money. Pas de frais cachés, pas d&apos;engagement.
       </p>
       <div className="mt-10">
         <GrilleTarifs />

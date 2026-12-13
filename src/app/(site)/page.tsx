@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Faq } from "@/components/faq";
 import { GrilleTarifs } from "@/components/grille-tarifs";
+import { FacadeDemo } from "@/components/facade-demo";
 import { RegistreDemo } from "@/components/registre-demo";
 import { BadgeStatut, LienBouton } from "@/components/ui";
 import { site } from "@/config/site";
@@ -32,14 +33,14 @@ const comparaison = [
 export default function Accueil() {
   return (
     <>
-      <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6 md:pt-24">
-        <div className="max-w-3xl">
-          <h1 className="text-[40px] leading-[1.05] font-semibold sm:text-6xl">
+      <section className="mx-auto grid max-w-6xl gap-12 px-4 pt-12 pb-16 sm:px-6 md:pt-20 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-center lg:gap-16">
+        <div>
+          <h1 className="text-[40px] leading-[1.04] font-semibold sm:text-6xl">
             Le 6 du mois, à 8&nbsp;heures, tu sais qui n&apos;a pas payé.
           </h1>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-texte-doux">
-            Loyo tient le registre des loyers de ton agence. Chaque matin, il montre les retards, prépare la relance
-            WhatsApp et met à jour le rapport de chaque propriétaire. Pour les agences qui gèrent de 30 à 200 logements.
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-texte-doux">
+            Loyo tient le registre des loyers de ton agence. Chaque bien est une fenêtre : verte quand le loyer est réglé,
+            rouge quand il est en retard. Tu relances sur WhatsApp en un geste, et chaque propriétaire suit ses biens en ligne.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <LienBouton href="/inscription">Créer le compte de mon agence</LienBouton>
@@ -51,15 +52,20 @@ export default function Accueil() {
             Gratuit jusqu&apos;à {site.plans.gratuit.limiteBiens} biens, sans carte bancaire.
           </p>
         </div>
-        <div className="mt-14 md:mt-20">
-          <RegistreDemo />
+        <div>
+          <FacadeDemo />
+          <p className="mt-4 text-center text-sm text-texte-doux lg:text-left">Touche une fenêtre pour voir le loyer du bien.</p>
         </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 pb-4 sm:px-6">
+        <RegistreDemo />
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6 md:py-28">
         <h2 className="max-w-2xl text-3xl leading-tight font-semibold sm:text-4xl">Le cahier, Excel et les captures d&apos;écran, en un seul écran.</h2>
         <p className="mt-4 max-w-2xl text-texte-doux">
-          Une agence de 40 biens perd 2 à 3 jours par mois à faire le point des loyers. Voici où passe ce temps.
+          Voici où passe le temps d&apos;une agence chaque mois, et ce que Loyo fait à sa place.
         </p>
         <div className="mt-10 overflow-hidden rounded-lg border border-bordure bg-surface">
           <table className="w-full text-left text-[15px]">
@@ -138,7 +144,7 @@ export default function Accueil() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6 md:py-28" id="tarifs">
-        <h2 className="max-w-2xl text-3xl leading-tight font-semibold sm:text-4xl">Un prix fixe en FCFA, sans engagement</h2>
+        <h2 className="max-w-2xl text-3xl leading-tight font-semibold sm:text-4xl">Un prix fixe en dollars, sans engagement</h2>
         <p className="mt-4 max-w-2xl text-texte-doux">
           Commence avec {site.plans.gratuit.limiteBiens} biens gratuitement. Passe au plan {site.plans.pro.nom} quand tout ton
           portefeuille y est.

@@ -86,3 +86,8 @@ export function formaterTelephone(tel: string | null | undefined): string {
 export function prenom(nomComplet: string): string {
   return nomComplet.trim().split(/\s+/)[0] ?? nomComplet;
 }
+
+/** Prix d'abonnement : 49 → « 49 USD » (espace insécable). */
+export function formaterPrix(usd: number): string {
+  return usd === 0 ? "0\u00a0USD" : `${new Intl.NumberFormat("fr-FR").format(usd).replace(/\s/g, "\u202f")}\u00a0USD`;
+}

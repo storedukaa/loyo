@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Facade } from "@/components/facade";
 import { Logo } from "@/components/logo";
 import { SelecteurMois } from "@/components/selecteur-mois";
 import { BadgeStatut, Carte } from "@/components/ui";
@@ -55,6 +56,21 @@ export default async function PageRapport({ params, searchParams }: PageProps<"/
           <dd className="chiffres mt-1 text-xl font-semibold tracking-tight">{formaterMontant(paye)}</dd>
         </div>
       </dl>
+
+      <section aria-label="Vos biens" className="ne-pas-imprimer mt-4 rounded-lg border border-bordure bg-surface p-4 sm:p-6">
+        <Facade
+          fenetres={lignes.map((l, i) => ({
+            id: `${i}`,
+            bien: l.bien,
+            locataire: null,
+            du: l.montant_du,
+            reste: Math.max(l.montant_du - l.paye, 0),
+            statut: l.statut,
+          }))}
+          enseigne={agence ?? "Vos biens"}
+          colonnes={lignes.length > 6 ? 4 : 3}
+        />
+      </section>
 
       <Carte className="mt-4 overflow-hidden">
         <ul className="divide-y divide-bordure">

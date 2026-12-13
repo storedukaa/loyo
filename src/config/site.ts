@@ -5,6 +5,8 @@ export const site = {
     "Pour les agences qui gèrent 30 à 200 logements, Loyo montre chaque matin qui n'a pas payé, relance en un clic sur WhatsApp et envoie le rapport au propriétaire.",
   pays: "Côte d'Ivoire",
   devise: "FCFA",
+  /** Les abonnements Loyo se paient en dollars américains. Les loyers restent en FCFA. */
+  deviseAbonnement: "USD",
   contact: "[À COMPLÉTER]",
   adresse: "[À COMPLÉTER]",
   plans: {
@@ -22,11 +24,11 @@ export const site = {
     },
     pro: {
       nom: "Agence",
-      prix: 15000,
-      limiteBiens: 40,
+      prix: 49,
+      limiteBiens: 60,
       resume: "Pour une agence qui gère son portefeuille au quotidien.",
       inclus: [
-        "Jusqu'à 40 biens",
+        "Jusqu'à 60 biens",
         "Tout ce qui est dans Découverte",
         "Historique des échéances par bien",
         "Assistance par WhatsApp",
@@ -35,9 +37,9 @@ export const site = {
   },
   surDemande: {
     nom: "Grand portefeuille",
-    prix: 30000,
-    limiteBiens: 150,
-    resume: "Jusqu'à 150 biens, à partir de 30 000 FCFA par mois. Sur demande.",
+    prix: 99,
+    limiteBiens: 200,
+    resume: "Jusqu'à 200 biens, à partir de 99 USD par mois. Sur demande.",
   },
 } as const;
 

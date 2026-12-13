@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BoutonConfirmer } from "@/components/actions-client";
+import { Facade, type Fenetre } from "@/components/facade";
 import { FormulaireEncaisser } from "@/components/formulaire-encaisser";
 import { IconeWhatsApp } from "@/components/icones";
 import { SelecteurMois } from "@/components/selecteur-mois";
@@ -31,16 +32,17 @@ export default async function PageCeMois({ searchParams }: PageProps<"/tableau-d
   // Crée les échéances du mois affiché (sans doublon).
   const generation = await supabase.rpc("generer_echeances", { p_mois: mois });
 
-  const [{ data: lignes, error }, { count: nbBiens }] = await Promise.all([
+  const [{ data: lignes, error }, { data: biens }] = await Promise.all([
     supabase
       .from("vue_echeances")
       .select(
         "id, montant_du, total_paye, reste_du, statut, date_limite, bien_id, bien_nom, bien_quartier, locataire_nom, locataire_telephone",
       )
       .eq("mois", mois),
-    supabase.from("biens").select("id", { count: "exact", head: true }),
+    supabase.from("biens").select("id, nom").order("nom"),
   ]);
 
+  const nbBiens = biens?.length ?? 0;
   if (!nbBiens) {
     return (
       <>
@@ -80,6 +82,20 @@ export default async function PageCeMois({ searchParams }: PageProps<"/tableau-d
   const visibles = filtre === "tout" ? echeances : echeances.filter((e) => e.statut === filtre);
   const jour = aujourdhui();
 
+  // La façade : une fenêtre par bien, le loyer le plus urgent du mois décide de sa couleur.
+  const fenetres: Fenetre[] = (biens ?? []).map((b) => {
+    const e = echeances.filter((x) => x.bien_id === b.id).sort((a, z) => ordreStatut[a.statut] - ordreStatut[z.statut])[0];
+    return {
+      id: b.id,
+      bien: b.nom,
+      locataire: e?.locataire_nom ?? null,
+      du: e?.montant_du ?? 0,
+      reste: e?.reste_du ?? 0,
+      statut: e?.statut ?? "libre",
+      lien: `/tableau-de-bord/biens/${b.id}`,
+    };
+  });
+
   return (
     <>
       <EnTetePage
@@ -93,6 +109,10 @@ export default async function PageCeMois({ searchParams }: PageProps<"/tableau-d
           <Message type="erreur">Une partie des données n&apos;a pas pu être chargée. Recharge la page.</Message>
         </div>
       ) : null}
+
+      <section aria-label="La façade de ton agence" className="mb-8 rounded-lg border border-bordure bg-surface p-4 sm:p-6">
+        <Facade fenetres={fenetres} enseigne={nomAgence} colonnes={fenetres.length > 12 ? 6 : 4} taille="compacte" />
+      </section>
 
       <dl className="mb-8 grid grid-cols-2 overflow-hidden rounded-lg border border-bordure bg-surface lg:grid-cols-4">
         <Chiffre libelle="Attendu" valeur={formaterMontant(attendu)} detail={`${echeances.length} loyer${echeances.length > 1 ? "s" : ""}`} />

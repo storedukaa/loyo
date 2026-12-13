@@ -28,7 +28,7 @@ un compte = une agence. Une agence ne voit, ne modifie et ne relie jamais rien q
 
 ## Prix (hypothèses)
 
-plan gratuit « Découverte » jusqu'à 5 biens ; plan « Agence » 15 000 FCFA par mois jusqu'à 40 biens ; au-delà (jusqu'à 150 biens, 30 000 FCFA) : sur demande.
+plan gratuit « Découverte » jusqu'à 5 biens ; plan « Agence » 49 USD par mois jusqu'à 60 biens ; au-delà (jusqu'à 200 biens, à partir de 99 USD) : sur demande. Les abonnements sont en USD, les loyers restent en FCFA.
 
 ## Mesure du succès
 
