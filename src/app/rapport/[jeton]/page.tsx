@@ -118,8 +118,8 @@ export default async function PageRapport({ params, searchParams }: PageProps<"/
                 <dd>− {formaterMontant(r.charges, r.devise)}</dd>
               </div>
               <div className="mt-1 flex justify-between gap-4 border-t border-bordure pt-2 font-semibold">
-                <dt>À vous reverser</dt>
-                <dd>{formaterMontant(r.a_reverser, r.devise)}</dd>
+                <dt>{r.a_reverser < 0 ? "Avancé par l'agence, déduit du prochain reversement" : "À vous reverser"}</dt>
+                <dd>{formaterMontant(Math.abs(r.a_reverser), r.devise)}</dd>
               </div>
             </dl>
           ))}

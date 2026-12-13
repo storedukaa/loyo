@@ -160,12 +160,20 @@ export default async function PageBailleurs({
                                 <td
                                   className={`py-2 text-right font-semibold ${l.a_reverser < 0 ? "text-danger" : ""}`}
                                 >
-                                  {formaterMontant(l.a_reverser, l.devise)}
+                                  {l.a_reverser < 0
+                                    ? `Avance ${formaterMontant(-l.a_reverser, l.devise)}`
+                                    : formaterMontant(l.a_reverser, l.devise)}
                                 </td>
                               </tr>
                             ))}
                           </tbody>
                         </table>
+                        {lignes.some((l) => l.a_reverser < 0) ? (
+                          <p className="mt-2 text-sm text-texte-doux">
+                            Avance : ce mois-ci, les charges et la commission dépassent les loyers encaissés. La
+                            différence se déduit du prochain reversement.
+                          </p>
+                        ) : null}
                       </div>
                     ) : (
                       <p className="mt-3 text-sm text-texte-doux">
