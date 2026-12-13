@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { FormulaireAgence } from "@/components/formulaires-personnes";
 import { Carte, EnTetePage, LienBouton } from "@/components/ui";
 import { exigerUtilisateur, lireProfil } from "@/lib/auth";
-import { planDe } from "@/config/site";
+import { planDe, site } from "@/config/site";
 import { formaterPrix } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Mon agence" };
@@ -40,10 +40,32 @@ export default async function PageAgence() {
         <p className="text-sm text-texte-doux">
           Jusqu&apos;à {p.limiteBiens} biens, {p.prix ? `${formaterPrix(p.prix)} par mois` : "gratuit"}
         </p>
-        <LienBouton href="/tarifs" variante="secondaire" className="mt-4">
-          Voir les tarifs
-        </LienBouton>
+        {plan !== "pro" && gerant ? (
+          <>
+            <p className="mt-4 text-sm">
+              Passe au plan {site.plans.pro.nom} : {site.plans.pro.limiteBiens} biens, {formaterPrix(site.plans.pro.prix)}{" "}
+              par mois, payé en M-Pesa, Orange Money, Airtel Money ou par carte. Ton plan est activé dans la journée.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <LienBouton href={lienPaiement(user.email ?? "", nomAgence)}>Passer au plan {site.plans.pro.nom}</LienBouton>
+              <LienBouton href="/tarifs" variante="secondaire">
+                Voir les tarifs
+              </LienBouton>
+            </div>
+          </>
+        ) : (
+          <LienBouton href="/tarifs" variante="secondaire" className="mt-4">
+            Voir les tarifs
+          </LienBouton>
+        )}
       </Carte>
     </div>
   );
+}
+
+function lienPaiement(email: string, nomAgence: string) {
+  if (site.paiementAgence) return site.paiementAgence;
+  const sujet = `Plan ${site.plans.pro.nom} pour ${nomAgence}`;
+  const corps = `Bonjour,\n\nJe veux passer au plan ${site.plans.pro.nom} pour l'agence ${nomAgence} (compte ${email}).\nComment je paie ?\n\nMerci`;
+  return `mailto:${site.contact}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`;
 }

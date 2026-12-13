@@ -10,6 +10,11 @@ export const site = {
   deviseAbonnement: "USD",
   contact: "oscaraksanti@gmail.com",
   adresse: "Kinshasa, République démocratique du Congo",
+  /**
+   * Page de paiement du plan Agence (produit Chariow, payé en Mobile Money ou par carte).
+   * Vide tant que le produit n'est pas publié : le bouton écrit alors au fondateur.
+   */
+  paiementAgence: "" as string,
   plans: {
     gratuit: {
       nom: "Découverte",
