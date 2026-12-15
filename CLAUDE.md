@@ -20,6 +20,7 @@ Next.js 16 (App Router, `src/`), React 19, Tailwind CSS 4, Supabase (`@supabase/
 - Ne jamais modifier une migration déjà appliquée : créer la suivante.
 
 ## Design
+- Pour toute interface, lis et applique .claude/skills/frontend-design/SKILL.md.
 - Couleurs uniquement via les jetons de `src/app/globals.css` (pas de couleur Tailwind brute, pas de dégradé).
 - Montants : `formaterMontant()` + classe `chiffres`.
 - Tutoiement, phrases courtes, vocabulaire du métier (biens, baux, échéances).
