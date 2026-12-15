@@ -50,7 +50,7 @@ export default async function PageRapport({ params, searchParams }: PageProps<"/
       </div>
       <p className="mt-6 hidden text-base font-medium capitalize print:block">{formaterMois(mois)}</p>
 
-      <dl className="mt-6 grid grid-cols-2 overflow-hidden rounded-lg border border-bordure bg-surface">
+      <dl className="mt-6 grid grid-cols-2 overflow-hidden rounded-2xl border border-bordure bg-surface">
         <div className="border-r border-bordure p-4">
           <dt className="text-xs font-medium text-texte-doux">Total dû</dt>
           <dd className="chiffres mt-1 text-xl font-semibold tracking-tight">{formaterTotaux(du)}</dd>
@@ -61,7 +61,7 @@ export default async function PageRapport({ params, searchParams }: PageProps<"/
         </div>
       </dl>
 
-      <section aria-label="Vos biens" className="ne-pas-imprimer mt-4 rounded-lg border border-bordure bg-surface p-4 sm:p-6">
+      <section aria-label="Vos biens" className="ne-pas-imprimer mt-4 rounded-2xl border border-bordure bg-surface p-4 sm:p-6">
         <Facade
           fenetres={lignes.map((l, i) => ({
             id: `${i}`,

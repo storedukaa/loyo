@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function PageTarifs() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-20">
-      <h1 className="titre max-w-3xl text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">
+      <h1 className="titre max-w-3xl text-4xl leading-[1.05] font-semibold tracking-[-0.035em] sm:text-6xl">
         Un prix fixe, en dollars. Tu commences gratuitement.
       </h1>
       <p className="mt-4 max-w-2xl text-lg text-texte-doux">

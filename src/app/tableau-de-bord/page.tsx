@@ -228,7 +228,7 @@ export default async function PageCeMois({
 
       <section
         aria-label="La façade de ton agence"
-        className="mb-8 rounded-lg border border-bordure bg-surface p-4 sm:p-6"
+        className="ombre-douce mb-4 rounded-[20px] border border-bordure bg-surface p-4 sm:p-6"
       >
         <Facade
           fenetres={fenetres}
@@ -238,7 +238,7 @@ export default async function PageCeMois({
         />
       </section>
 
-      <dl className="mb-8 grid grid-cols-2 overflow-hidden rounded-lg border border-bordure bg-surface lg:grid-cols-4">
+      <dl className="mb-8 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
         <Chiffre
           libelle="Attendu"
           valeur={formaterTotaux(attendu)}
@@ -248,6 +248,7 @@ export default async function PageCeMois({
           libelle="Encaissé"
           valeur={formaterTotaux(encaisse)}
           detail={`Reste ${formaterTotaux(resteTotal)}`}
+          ton="encre"
         />
         <Chiffre
           libelle="En retard"
@@ -511,18 +512,21 @@ function Chiffre({
   libelle: string;
   valeur: string;
   detail: string;
-  ton?: "danger";
+  ton?: "danger" | "encre";
   children?: React.ReactNode;
 }) {
+  const encre = ton === "encre";
   return (
-    <div className="border-bordure p-4 sm:p-5 [&:nth-child(-n+2)]:border-b odd:border-r lg:border-r lg:[&:nth-child(-n+2)]:border-b-0 lg:last:border-r-0">
-      <dt className="text-[13px] font-medium text-texte-doux">{libelle}</dt>
+    <div
+      className={`min-w-0 rounded-2xl p-4 sm:p-5 ${encre ? "bg-encre text-sur-encre" : "border border-bordure bg-surface"}`}
+    >
+      <dt className={`text-[13px] font-medium ${encre ? "text-sur-encre-doux" : "text-texte-doux"}`}>{libelle}</dt>
       <dd
-        className={`titre chiffres mt-1 text-xl font-semibold sm:text-2xl ${ton === "danger" ? "text-danger" : ""}`}
+        className={`titre chiffres mt-1 text-xl font-semibold tracking-[-0.02em] break-words sm:text-2xl ${ton === "danger" ? "text-danger" : ""}`}
       >
         {valeur}
       </dd>
-      <dd className="chiffres mt-0.5 text-xs text-texte-doux">{detail}</dd>
+      <dd className={`chiffres mt-0.5 text-xs ${encre ? "text-sur-encre-doux" : "text-texte-doux"}`}>{detail}</dd>
       {children}
     </div>
   );

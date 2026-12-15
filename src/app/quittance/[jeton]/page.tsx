@@ -33,7 +33,7 @@ export default async function PageQuittance({ params }: PageProps<"/quittance/[j
 
   return (
     <main id="contenu" className="mx-auto w-full max-w-xl flex-1 px-4 py-8 sm:py-12">
-      <article className="rounded-lg border border-bordure bg-surface p-5 sm:p-8 print:border-0 print:p-0">
+      <article className="rounded-2xl border border-bordure bg-surface p-5 sm:p-8 print:border-0 print:p-0">
         <header className="flex items-start justify-between gap-4 border-b border-bordure pb-5">
           <div className="min-w-0">
             <p className="titre text-lg font-semibold">{q.agence}</p>

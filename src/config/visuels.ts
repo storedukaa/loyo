@@ -12,6 +12,12 @@ export const visuels = {
     largeur: 1000,
     hauteur: 1250,
   },
+  crepuscule: {
+    src: "/visuels/immeuble-crepuscule.webp",
+    alt: "Un immeuble résidentiel de six étages au crépuscule, quelques fenêtres allumées, des manguiers et des bougainvilliers devant le portail.",
+    largeur: 2000,
+    hauteur: 1130,
+  },
   gerante: {
     src: "/visuels/gerante.webp",
     alt: "Une gérante d'agence à son bureau consulte son téléphone, un registre ouvert devant elle.",

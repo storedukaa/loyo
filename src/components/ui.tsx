@@ -60,7 +60,7 @@ export function EnTetePage({
   return (
     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="text-[28px] leading-tight font-semibold">{titre}</h1>
+        <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.03em] sm:text-[32px]">{titre}</h1>
         {description ? <p className="mt-1.5 max-w-2xl text-[15px] text-texte-doux">{description}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
@@ -70,7 +70,7 @@ export function EnTetePage({
 
 export function Carte({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`rounded-xl border border-bordure bg-surface shadow-[0_1px_2px_rgb(16_25_21/0.04)] ${className ?? ""}`}>{children}</div>
+    <div className={`rounded-2xl border border-bordure bg-surface shadow-[0_1px_2px_rgb(13_42_34/0.04)] ${className ?? ""}`}>{children}</div>
   );
 }
 

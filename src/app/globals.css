@@ -27,6 +27,11 @@
   --danger: #b1203f;
   --danger-doux: #fbe4e9;
   --focus: #0b5c46;
+  /* L'encre : une malachite presque noire, pour les rares panneaux sombres (plan Agence, chiffre clé). */
+  --encre: #0d2a22;
+  --encre-2: #163a30;
+  --sur-encre: #ffffff;
+  --sur-encre-doux: #b3c7bf;
   color-scheme: light;
 }
 
@@ -53,6 +58,10 @@
   --color-danger: var(--danger);
   --color-danger-doux: var(--danger-doux);
   --color-focus: var(--focus);
+  --color-encre: var(--encre);
+  --color-encre-2: var(--encre-2);
+  --color-sur-encre: var(--sur-encre);
+  --color-sur-encre-doux: var(--sur-encre-doux);
   --font-sans: var(--font-texte);
   --font-titre: var(--font-titre);
 }
@@ -148,6 +157,34 @@ p {
 }
 @media (prefers-reduced-motion: reduce) {
   .fenetre-allumage {
+    animation: none;
+  }
+}
+
+/* Ombres de la marque : teintées d'encre, jamais grises. */
+.ombre-douce {
+  box-shadow: 0 1px 2px rgb(13 42 34 / 0.05), 0 8px 24px -12px rgb(13 42 34 / 0.12);
+}
+.ombre-scene {
+  box-shadow: 0 2px 4px rgb(13 42 34 / 0.04), 0 48px 96px -40px rgb(13 42 34 / 0.45);
+}
+
+/* Accueil : la scène d'ouverture se pose une seule fois (photo, puis l'écran, puis les vignettes). */
+@keyframes poser {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.poser {
+  animation: poser 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .poser {
     animation: none;
   }
 }
