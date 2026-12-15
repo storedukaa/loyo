@@ -1,43 +1,23 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
-import { IconeGarantie } from "@/components/icones";
 import { LienBouton } from "@/components/ui";
 import { site } from "@/config/site";
 
 const liens = [
   { href: "/#produit", libelle: "Produit" },
-  { href: "/#conformite", libelle: "Conformité 2027" },
-  { href: "/#bailleurs", libelle: "Bailleurs" },
+  { href: "/#demo", libelle: "Exemple" },
   { href: "/tarifs", libelle: "Tarifs" },
 ] as const;
 
 export default function LayoutSite({ children }: LayoutProps<"/">) {
   return (
     <>
-      {/* Bandeau : la seule échéance qui compte cette année. */}
-      <div className="bg-accent-doux text-accent-texte">
-        <Link
-          href="/#conformite"
-          className="mx-auto flex min-h-10 max-w-6xl items-center justify-center gap-2 px-4 py-2 text-center text-[13px] leading-snug font-medium sm:text-sm"
-        >
-          <IconeGarantie className="size-4 shrink-0" />
-          <span>
-            9 avril 2027 : fin des paiements en dollars cash.
-            <span className="hidden sm:inline"> Loyo trace déjà le moyen de chaque paiement.</span>{" "}
-            <span className="underline underline-offset-4">Ce qui change</span>
-          </span>
-        </Link>
-      </div>
-
-      <header className="sticky top-0 z-40 border-b border-bordure/80 bg-surface/85 backdrop-blur-md supports-[backdrop-filter]:bg-surface/75">
+      <header className="sticky top-0 z-40 bg-fond/85 backdrop-blur-md supports-[backdrop-filter]:bg-fond/75">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <Link href="/" className="flex min-h-11 items-center rounded-lg" aria-label="Loyo, accueil">
               <Logo />
             </Link>
-            <span className="hidden rounded-full border border-bordure bg-fond px-2.5 py-1 text-xs text-texte-doux lg:inline">
-              Kinshasa, Lubumbashi, Kolwezi
-            </span>
           </div>
           <nav aria-label="Principal" className="hidden items-center gap-0.5 md:flex">
             {liens.map((l) => (
@@ -101,9 +81,8 @@ export default function LayoutSite({ children }: LayoutProps<"/">) {
           </div>
           <Colonne titre="Produit">
             <Lien href="/#produit">Fonctionnalités</Lien>
-            <Lien href="/#conformite">Conformité 2027</Lien>
-            <Lien href="/#bailleurs">Pour les bailleurs</Lien>
-            <Lien href="/tarifs">Tarifs</Lien>
+            <Lien href="/#demo">Exemple</Lien>
+                        <Lien href="/tarifs">Tarifs</Lien>
           </Colonne>
           <Colonne titre="Compte">
             <Lien href="/inscription">Créer un compte</Lien>
