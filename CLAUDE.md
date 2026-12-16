@@ -21,6 +21,7 @@ Next.js 16 (App Router, `src/`), React 19, Tailwind CSS 4, Supabase (`@supabase/
 
 ## Design
 - Pour toute interface, lis et applique .claude/skills/frontend-design/SKILL.md.
+- Pages vitrine : applique aussi .claude/skills/scroll-craft/SKILL.md. Moteur dans `public/scrollcraft/` et `src/app/(site)/scrollcraft.css`, jamais modifié ; brief et registre dans `scrollcraft/`.
 - Couleurs uniquement via les jetons de `src/app/globals.css` (pas de couleur Tailwind brute, pas de dégradé).
 - Montants : `formaterMontant()` + classe `chiffres`.
 - Tutoiement, phrases courtes, vocabulaire du métier (biens, baux, échéances).

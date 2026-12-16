@@ -1,3 +1,5 @@
+/* Le moteur scrollcraft vit dans la couche la plus basse : Tailwind et les jetons Loyo passent devant. */
+@layer scrollcraft;
 @import "tailwindcss";
 
 /* ── Jetons de couleur Loyo : « malachite et cuivre » ──

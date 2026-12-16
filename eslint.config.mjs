@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Moteur et skill scrollcraft : code tiers, jamais modifié.
+    "public/scrollcraft/**",
+    ".claude/**",
   ]),
 ]);
 

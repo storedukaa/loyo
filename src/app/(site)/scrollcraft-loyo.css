@@ -1,0 +1,44 @@
+/* Le moteur scrollcraft (fichier d'origine, jamais modifié), rangé dans sa couche. */
+@import "./scrollcraft.css" layer(scrollcraft);
+
+/* Thème scrollcraft aux jetons Loyo. */
+html:root {
+  --sc-canvas: var(--fond);
+  --sc-surface: var(--surface);
+  --sc-ink: var(--texte);
+  --sc-ink-soft: var(--texte-doux);
+  --sc-accent: var(--accent);
+  --sc-accent-ink: var(--sur-accent);
+  --sc-font-display: var(--font-titre), var(--font-texte), system-ui, sans-serif;
+  --sc-font-text: var(--font-texte), system-ui, sans-serif;
+  --sc-shadow-color: 160 54% 11%;
+}
+html:root :focus-visible {
+  outline-color: var(--focus);
+}
+
+/* La signature de Loyo : pendant que l'immeuble s'allume, la façade du registre se remplit.
+   Pilotée uniquement par --sc-p, la progression que le moteur publie sur l'acte. */
+@property --loyo-payes {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 0;
+}
+.facade-signature {
+  --loyo-payes: calc(var(--sc-p, 0) * 11.4 - 0.5);
+  counter-reset: payes var(--loyo-payes);
+}
+.facade-signature .compteur::before {
+  content: counter(payes);
+}
+.facade-signature .fenetre-payee {
+  opacity: clamp(0, calc((var(--sc-p, 0) * 11 - var(--i)) * 3), 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .facade-signature {
+    --loyo-payes: 10;
+  }
+  .facade-signature .fenetre-payee {
+    opacity: 1;
+  }
+}

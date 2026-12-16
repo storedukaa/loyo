@@ -1,7 +1,9 @@
-import Link from "next/link";
+/* eslint-disable @next/next/no-html-link-for-pages -- la vitrine recharge la page à chaque lien : un seul moteur scrollcraft par visite. */
 import { Logo } from "@/components/logo";
-import { LienBouton } from "@/components/ui";
+import { styleBouton } from "@/components/ui";
+import { SceneScrollcraft } from "@/components/scene-scrollcraft";
 import { site } from "@/config/site";
+import "./scrollcraft-loyo.css";
 
 const liens = [
   { href: "/#produit", libelle: "Produit" },
@@ -15,31 +17,31 @@ export default function LayoutSite({ children }: LayoutProps<"/">) {
       <header className="sticky top-0 z-40 bg-fond/85 backdrop-blur-md supports-[backdrop-filter]:bg-fond/75">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-3">
-            <Link href="/" className="flex min-h-11 items-center rounded-lg" aria-label="Loyo, accueil">
+            <a href="/" className="flex min-h-11 items-center rounded-lg" aria-label="Loyo, accueil">
               <Logo />
-            </Link>
+            </a>
           </div>
           <nav aria-label="Principal" className="hidden items-center gap-0.5 md:flex">
             {liens.map((l) => (
-              <Link
+              <a
                 key={l.href}
                 href={l.href}
                 className="inline-flex min-h-11 items-center rounded-lg px-3 text-[15px] text-texte-doux transition-colors hover:text-texte"
               >
                 {l.libelle}
-              </Link>
+              </a>
             ))}
           </nav>
           <div className="flex items-center gap-1 sm:gap-2">
-            <Link
+            <a
               href="/connexion"
               className="hidden min-h-11 items-center rounded-lg px-3 text-[15px] text-texte-doux transition-colors hover:text-texte sm:inline-flex"
             >
               Connexion
-            </Link>
-            <LienBouton href="/inscription" className="px-3.5 sm:px-4">
+            </a>
+            <a href="/inscription" className={`${styleBouton.principal} px-3.5 sm:px-4`}>
               Essai gratuit
-            </LienBouton>
+            </a>
             {/* Menu du téléphone : sans JavaScript. */}
             <details className="group relative md:hidden">
               <summary
@@ -56,20 +58,24 @@ export default function LayoutSite({ children }: LayoutProps<"/">) {
                 className="ombre-douce absolute right-0 mt-2 flex w-64 flex-col rounded-2xl border border-bordure bg-surface p-2"
               >
                 {liens.map((l) => (
-                  <Link key={l.href} href={l.href} className="flex min-h-12 items-center rounded-xl px-3 text-[15px] hover:bg-surface-2">
+                  <a key={l.href} href={l.href} className="flex min-h-12 items-center rounded-xl px-3 text-[15px] hover:bg-surface-2">
                     {l.libelle}
-                  </Link>
+                  </a>
                 ))}
-                <Link href="/connexion" className="mt-1 flex min-h-12 items-center rounded-xl border-t border-bordure px-3 text-[15px] hover:bg-surface-2">
+                <a href="/connexion" className="mt-1 flex min-h-12 items-center rounded-xl border-t border-bordure px-3 text-[15px] hover:bg-surface-2">
                   Connexion
-                </Link>
+                </a>
               </nav>
             </details>
           </div>
         </div>
       </header>
       <main id="contenu" className="flex-1">
+        <div id="scene">
+          <span data-sc-progress aria-hidden="true" />
         {children}
+        </div>
+        <SceneScrollcraft />
       </main>
       <footer className="border-t border-bordure bg-surface">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 text-sm sm:grid-cols-2 sm:px-6 lg:grid-cols-[2fr_1fr_1fr_1fr]">
@@ -122,9 +128,9 @@ function Colonne({ titre, children }: { titre: string; children: React.ReactNode
 function Lien({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <li>
-      <Link href={href as never} className="hover:text-texte">
+      <a href={href} className="hover:text-texte">
         {children}
-      </Link>
+      </a>
     </li>
   );
 }

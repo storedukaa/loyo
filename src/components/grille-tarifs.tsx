@@ -1,6 +1,6 @@
 import { site } from "@/config/site";
 import { formaterPrix } from "@/lib/format";
-import { LienBouton } from "./ui";
+import { styleBouton } from "./ui";
 
 export function GrilleTarifs() {
   const { gratuit, pro } = site.plans;
@@ -12,9 +12,9 @@ export function GrilleTarifs() {
         <p className="titre chiffres mt-8 text-5xl font-semibold tracking-[-0.03em]">{formaterPrix(0)}</p>
         <p className="mt-1 text-sm text-texte-doux">sans limite de durée</p>
         <Liste elements={gratuit.inclus} />
-        <LienBouton href="/inscription" variante="secondaire" className="mt-auto w-full">
+        <a href="/inscription" className={`${styleBouton.secondaire} mt-auto w-full`}>
           Commencer gratuitement
-        </LienBouton>
+        </a>
       </article>
 
       <article className="ombre-scene relative flex flex-col rounded-[24px] bg-encre p-6 text-sur-encre sm:p-8 lg:-my-4 lg:py-12">
@@ -44,13 +44,9 @@ export function GrilleTarifs() {
         <Liste
           elements={["Tout le plan Agence", "Reprise de ton registre actuel avec toi", "Formation de ton équipe", "Un interlocuteur direct"]}
         />
-        <LienBouton
-          href={`mailto:${site.contact}?subject=${encodeURIComponent("Loyo, grand portefeuille")}`}
-          variante="secondaire"
-          className="mt-auto w-full"
-        >
+        <a href={`mailto:${site.contact}?subject=${encodeURIComponent("Loyo, grand portefeuille")}`} className={`${styleBouton.secondaire} mt-auto w-full`}>
           Parler au fondateur
-        </LienBouton>
+        </a>
       </article>
     </div>
   );
