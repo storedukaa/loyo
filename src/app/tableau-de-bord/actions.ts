@@ -511,10 +511,82 @@ export async function renommerAgence(_: EtatFormulaire, form: FormData): Promise
 // ─────────────────────────────────────────────────────────────
 // Exemple Mbote Immo, Kinshasa (données inventées, pour l'agence connectée uniquement)
 // ─────────────────────────────────────────────────────────────
+// Les numéros (fictifs) de l'exemple servent de marque : ils permettent de le retrouver pour le vider.
+const EXEMPLE_TEL_BAILLEURS = ["+32470000001", "+27820000001", "+243810000101"];
+const EXEMPLE_TEL_LOCATAIRES = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `+24381000000${n}`);
+const EXEMPLE_BIENS = [
+  "Résidence du Fleuve, appt 3B",
+  "Villa Ma Campagne",
+  "Studio Lemba Super",
+  "Appartement 7e rue",
+  "Bureau boulevard du 30 Juin",
+  "Magasin Kintambo Magasin",
+  "Villa Binza Pigeon",
+  "Studio Bandal",
+];
+
+/** L'exemple est-il chargé dans l'agence connectée ? */
+export async function exempleCharge(): Promise<boolean> {
+  const { supabase } = await exigerUtilisateur();
+  const { count } = await supabase
+    .from("proprietaires")
+    .select("id", { count: "exact", head: true })
+    .in("telephone", EXEMPLE_TEL_BAILLEURS);
+  return (count ?? 0) > 0;
+}
+
+/** Retire l'exemple Mbote Immo, sans toucher aux biens, bailleurs et locataires saisis par l'agence. */
+export async function viderExemple(): Promise<{ erreur?: string }> {
+  const { supabase } = await exigerUtilisateur();
+  const refus = await exigerGerant();
+  if (refus) return { erreur: refus };
+  const echec = { erreur: "L'exemple n'a pas pu être vidé. Réessaie." };
+
+  const { data: props, error: e1 } = await supabase
+    .from("proprietaires")
+    .select("id")
+    .in("telephone", EXEMPLE_TEL_BAILLEURS);
+  if (e1) return echec;
+  const idsProps = (props ?? []).map((p) => p.id);
+  if (!idsProps.length) return { erreur: "Aucun exemple à vider." };
+
+  // Supprimer un bien supprime ses baux, ses échéances, ses paiements et ses dépenses.
+  const { error: e2 } = await supabase
+    .from("biens")
+    .delete()
+    .in("proprietaire_id", idsProps)
+    .in("nom", EXEMPLE_BIENS);
+  if (e2) return { erreur: messageErreurBase(e2.code, echec.erreur) };
+
+  const { data: locs } = await supabase.from("locataires").select("id").in("telephone", EXEMPLE_TEL_LOCATAIRES);
+  const idsLocs = (locs ?? []).map((l) => l.id);
+  if (idsLocs.length) {
+    const { data: occupes } = await supabase.from("baux").select("locataire_id").in("locataire_id", idsLocs);
+    const garder = new Set((occupes ?? []).map((b) => b.locataire_id));
+    const libres = idsLocs.filter((id) => !garder.has(id));
+    if (libres.length) {
+      const { error } = await supabase.from("locataires").delete().in("id", libres);
+      if (error) return { erreur: messageErreurBase(error.code, echec.erreur) };
+    }
+  }
+
+  const { data: restants } = await supabase.from("biens").select("proprietaire_id").in("proprietaire_id", idsProps);
+  const garderProps = new Set((restants ?? []).map((b) => b.proprietaire_id));
+  const propsLibres = idsProps.filter((id) => !garderProps.has(id));
+  if (propsLibres.length) {
+    const { error } = await supabase.from("proprietaires").delete().in("id", propsLibres);
+    if (error) return { erreur: messageErreurBase(error.code, echec.erreur) };
+  }
+
+  rafraichir();
+  return {};
+}
+
 export async function chargerExemple(): Promise<{ erreur?: string }> {
   const { supabase } = await exigerUtilisateur();
-  const { count } = await supabase.from("biens").select("id", { count: "exact", head: true });
-  if ((count ?? 0) > 0) return { erreur: "L'exemple ne se charge que sur une agence vide." };
+  const refus = await exigerGerant();
+  if (refus) return { erreur: refus };
+  if (await exempleCharge()) return { erreur: "L'exemple est déjà chargé." };
 
   const echec = { erreur: "L'exemple n'a pas pu être chargé. Réessaie." };
   const mois0 = moisCourant();
@@ -620,7 +692,8 @@ export async function chargerExemple(): Promise<{ erreur?: string }> {
   const { data: echeances, error: e5 } = await supabase
     .from("vue_echeances")
     .select("id, mois, montant_du, date_limite, locataire_nom")
-    .in("mois", [mois2, mois1, mois0]);
+    .in("mois", [mois2, mois1, mois0])
+    .in("locataire_id", locs.map((l) => l.id));
   if (e5 || !echeances) return echec;
 
   const moyens: MoyenPaiement[] = ["m_pesa", "orange_money", "virement", "airtel_money"];

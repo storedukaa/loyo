@@ -1,0 +1,8 @@
+/** Adresse publique du site, connue dès la compilation (métadonnées, sitemap). */
+export function adresseSite(): string {
+  const env = process.env.NEXT_PUBLIC_SITE_URL;
+  if (env && /^https?:\/\//.test(env)) return env.replace(/\/$/, "");
+  const prod = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  if (prod) return `https://${prod}`;
+  return "http://localhost:3000";
+}

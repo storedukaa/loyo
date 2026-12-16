@@ -35,7 +35,8 @@ import {
 } from "@/lib/statuts";
 import { origine } from "@/lib/origine";
 import { lienWhatsApp, messageRecu, messageRelance } from "@/lib/whatsapp";
-import { chargerExemple } from "./actions";
+import { Demarrage } from "@/components/demarrage";
+import { chargerExemple, exempleCharge, viderExemple } from "./actions";
 
 export const metadata: Metadata = { title: "Ce mois-ci" };
 
@@ -51,7 +52,7 @@ export default async function PageCeMois({
   searchParams,
 }: PageProps<"/tableau-de-bord">) {
   const { supabase } = await exigerUtilisateur();
-  const { nomAgence } = await lireProfil();
+  const { nomAgence, telephone: telAgence, gerant } = await lireProfil();
   const sp = await searchParams;
   const mois = lireMois(sp.mois);
   const filtre = FILTRES.find((f) => f.cle === sp.filtre)?.cle ?? "tout";
@@ -59,7 +60,7 @@ export default async function PageCeMois({
   // Crée les échéances du mois affiché (sans doublon).
   const generation = await supabase.rpc("generer_echeances", { p_mois: mois });
 
-  const [{ data: lignes, error }, { data: biens }, { data: passes }, base] = await Promise.all([
+  const [{ data: lignes, error }, { data: biens }, { data: passes }, base, { count: nbBaux }, avecExemple] = await Promise.all([
     supabase
       .from("vue_echeances")
       .select(
@@ -74,6 +75,8 @@ export default async function PageCeMois({
       .lt("mois", mois)
       .gt("reste_du", 0),
     origine(),
+    supabase.from("baux").select("id", { count: "exact", head: true }).is("fin", null),
+    exempleCharge(),
   ]);
 
   const idsEcheances = (lignes ?? [])
@@ -131,20 +134,18 @@ export default async function PageCeMois({
           titre="Ce mois-ci"
           description={`Bienvenue chez ${nomAgence}.`}
         />
+        <Demarrage agenceOk={!!telAgence} bienOk={false} locationOk={false} />
         <EtatVide
-          titre="Ton tableau des loyers est vide"
-          texte="Ajoute ton premier bien pour suivre ses loyers, ou charge l'exemple de Mbote Immo, une agence de Kinshasa (8 biens, 7 locataires, loyers en USD et en CDF, des loyers payés, partiels et en retard) pour voir Loyo en action. Tu pourras tout supprimer ensuite."
+          titre="Envie de voir Loyo plein d'abord ?"
+          texte="Charge l'exemple de Mbote Immo, une agence de Kinshasa : 8 biens, des loyers en USD et en CDF, payés, partiels et en retard. Tu le vides en un geste quand tu veux. Ou importe directement ton fichier Excel."
           actions={
             <>
-              <LienBouton href="/tableau-de-bord/biens/nouveau">
-                Ajouter mon premier bien
-              </LienBouton>
+              <BoutonConfirmer action={chargerExemple} variante="principal">
+                Charger l&apos;exemple Mbote Immo
+              </BoutonConfirmer>
               <LienBouton href="/tableau-de-bord/import" variante="secondaire">
                 Importer mon fichier Excel
               </LienBouton>
-              <BoutonConfirmer action={chargerExemple} variante="discret">
-                Charger l&apos;exemple Mbote Immo
-              </BoutonConfirmer>
             </>
           }
         />
@@ -217,6 +218,15 @@ export default async function PageCeMois({
         actions={<SelecteurMois mois={mois} base="/tableau-de-bord" />}
       />
 
+      {!nbBaux ? (
+        <Demarrage
+          agenceOk={!!telAgence}
+          bienOk
+          locationOk={false}
+          premierBien={biens?.[0]?.id}
+        />
+      ) : null}
+
       {error || generation.error ? (
         <div className="mb-4">
           <Message type="erreur">
@@ -226,19 +236,7 @@ export default async function PageCeMois({
         </div>
       ) : null}
 
-      <section
-        aria-label="La façade de ton agence"
-        className="ombre-douce mb-4 rounded-[20px] border border-bordure bg-surface p-4 sm:p-6"
-      >
-        <Facade
-          fenetres={fenetres}
-          enseigne={nomAgence}
-          colonnes={fenetres.length > 12 ? 6 : 4}
-          taille="compacte"
-        />
-      </section>
-
-      <dl className="mb-8 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+      <dl className="mb-4 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
         <Chiffre
           libelle="Attendu"
           valeur={formaterTotaux(attendu)}
@@ -255,6 +253,7 @@ export default async function PageCeMois({
           valeur={formaterTotaux(montantRetard)}
           detail={`${retards.length} locataire${retards.length > 1 ? "s" : ""}`}
           ton={retards.length ? "danger" : undefined}
+          className={retards.length ? "order-first lg:order-none" : undefined}
         />
         <Chiffre
           libelle="Loyers réglés"
@@ -272,6 +271,17 @@ export default async function PageCeMois({
           </div>
         </Chiffre>
       </dl>
+      <section
+        aria-label="La façade de ton agence"
+        className="ombre-douce mb-8 rounded-[20px] border border-bordure bg-surface p-4 sm:p-6"
+      >
+        <Facade
+          fenetres={fenetres}
+          enseigne={nomAgence}
+          colonnes={fenetres.length > 12 ? 6 : 4}
+          taille="compacte"
+        />
+      </section>
 
       <nav
         aria-label="Filtrer par statut"
@@ -498,6 +508,28 @@ export default async function PageCeMois({
           </Carte>
         </section>
       ) : null}
+
+      {gerant ? (
+        <aside className="mt-10 flex flex-col gap-3 rounded-2xl border border-dashed border-bordure-forte px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-texte-doux">
+            {avecExemple
+              ? "Tu regardes l'exemple Mbote Immo. Vide-le quand tu as vu ce qu'il fallait : tes propres biens restent."
+              : "Envie de voir Loyo avec une agence pleine ? Charge l'exemple Mbote Immo, tu le videras en un geste."}
+          </p>
+          {avecExemple ? (
+            <BoutonConfirmer
+              action={viderExemple}
+              question="Vider l'exemple Mbote Immo ? Ses biens, locataires et paiements seront supprimés. Tes propres données restent."
+            >
+              Vider l&apos;exemple
+            </BoutonConfirmer>
+          ) : (
+            <BoutonConfirmer action={chargerExemple} variante="secondaire">
+              Charger l&apos;exemple
+            </BoutonConfirmer>
+          )}
+        </aside>
+      ) : null}
     </>
   );
 }
@@ -507,8 +539,10 @@ function Chiffre({
   valeur,
   detail,
   ton,
+  className,
   children,
 }: {
+  className?: string;
   libelle: string;
   valeur: string;
   detail: string;
@@ -518,7 +552,7 @@ function Chiffre({
   const encre = ton === "encre";
   return (
     <div
-      className={`min-w-0 rounded-2xl p-4 sm:p-5 ${encre ? "bg-encre text-sur-encre" : "border border-bordure bg-surface"}`}
+      className={`min-w-0 rounded-2xl p-4 sm:p-5 ${className ?? ""} ${encre ? "bg-encre text-sur-encre" : "border border-bordure bg-surface"}`}
     >
       <dt className={`text-[13px] font-medium ${encre ? "text-sur-encre-doux" : "text-texte-doux"}`}>{libelle}</dt>
       <dd
