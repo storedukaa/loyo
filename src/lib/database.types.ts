@@ -79,7 +79,7 @@ export type Database = {
         ];
       };
       profils: {
-        Row: { cree_le: string; id: string; nom_agence: string; plan: string; user_id: string; telephone: string | null; adresse: string | null; ville: string };
+        Row: { cree_le: string; id: string; nom_agence: string; plan: string; user_id: string; telephone: string | null; adresse: string | null; ville: string; derniere_activite: string | null };
         Insert: { cree_le?: string; id?: string; nom_agence?: string; plan?: string; user_id?: string };
         Update: { nom_agence?: string; telephone?: string | null; adresse?: string | null; ville?: string };
         Relationships: [];
@@ -88,6 +88,18 @@ export type Database = {
         Row: { commission_pct: number; cree_le: string; email: string | null; id: string; jeton_rapport: string; nom_complet: string; pays: string; telephone: string | null; user_id: string };
         Insert: { commission_pct?: number; cree_le?: string; email?: string | null; id?: string; jeton_rapport?: string; nom_complet: string; pays?: string; telephone?: string | null; user_id?: string };
         Update: { commission_pct?: number; cree_le?: string; email?: string | null; id?: string; jeton_rapport?: string; nom_complet?: string; pays?: string; telephone?: string | null; user_id?: string };
+        Relationships: [];
+      };
+      abonnements: {
+        Row: { user_id: string; plan: string; etat: string; essai_fin: string | null; fin_periode: string | null; motif_suspension: string | null; cree_le: string; maj_le: string };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      paiements_abonnement: {
+        Row: { id: string; user_id: string; montant: number; devise: string; fournisseur: string; reference: string; statut: string; plan: string; jours: number; recu_le: string; saisi_par: string | null; cree_le: string };
+        Insert: never;
+        Update: never;
         Relationships: [];
       };
     };
@@ -107,6 +119,41 @@ export type Database = {
       agence_courante: { Args: never; Returns: string };
       est_gerant: { Args: never; Returns: boolean };
       rejoindre_agence: { Args: { p_jeton: string }; Returns: string };
+      est_admin: { Args: never; Returns: boolean };
+      marquer_activite: { Args: never; Returns: undefined };
+      plan_courant: { Args: never; Returns: string };
+      admin_utilisateurs: {
+        Args: { p_id?: string };
+        Returns: {
+          id: string; email: string; telephone: string | null; nom_agence: string | null; ville: string | null;
+          inscrit_le: string; email_confirme: boolean; derniere_connexion: string | null; derniere_activite: string | null;
+          plan: string; etat: string; essai_fin: string | null; fin_periode: string | null; motif_suspension: string | null;
+          membre_de: string | null; nb_biens: number;
+        }[];
+      };
+      admin_usage: {
+        Args: { p_id: string };
+        Returns: { biens: number; baux_actifs: number; locataires: number; proprietaires: number; encaissements: number; dernier_encaissement: string | null; membres: number }[];
+      };
+      admin_paiements: {
+        Args: { p_id?: string };
+        Returns: {
+          id: string; user_id: string; email: string | null; nom_agence: string | null; montant: number; devise: string;
+          fournisseur: string; reference: string; statut: string; jours: number; recu_le: string;
+        }[];
+      };
+      admin_journal: {
+        Args: { p_cible?: string; p_limite?: number };
+        Returns: {
+          id: number; admin_email: string | null; action: string; cible: string | null; cible_email: string | null;
+          cible_agence: string | null; details: Json; created_at: string;
+        }[];
+      };
+      admin_activer: { Args: { p_id: string; p_reference: string; p_montant?: number; p_devise?: string }; Returns: string };
+      admin_prolonger: { Args: { p_id: string }; Returns: string };
+      admin_changer_plan: { Args: { p_id: string; p_plan: string }; Returns: undefined };
+      admin_suspendre: { Args: { p_id: string; p_motif?: string }; Returns: undefined };
+      admin_traiter_paiement: { Args: { p_paiement: string; p_valider: boolean }; Returns: undefined };
       invitation_agence: { Args: { p_jeton: string }; Returns: { agence: string | null; role: string; valide: boolean }[] };
       quittance: {
         Args: { p_jeton: string };

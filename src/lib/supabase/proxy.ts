@@ -25,7 +25,8 @@ export async function mettreAJourSession(requete: NextRequest) {
   const connecte = Boolean(data?.claims?.sub);
   const chemin = requete.nextUrl.pathname;
 
-  if (!connecte && chemin.startsWith("/tableau-de-bord")) {
+  // /admin : pas connecté → connexion. Connecté mais pas admin → 404 (vérifié par le layout /admin).
+  if (!connecte && (chemin.startsWith("/tableau-de-bord") || chemin === "/admin" || chemin.startsWith("/admin/"))) {
     const cible = requete.nextUrl.clone();
     cible.pathname = "/connexion";
     cible.search = "";
@@ -39,5 +40,19 @@ export async function mettreAJourSession(requete: NextRequest) {
     return NextResponse.redirect(cible);
   }
 
+  // Activité : au plus une écriture toutes les 5 minutes (un cookie sert de minuteur).
+  if (connecte && !requete.cookies.has(COOKIE_ACTIVITE)) {
+    await supabase.rpc("marquer_activite");
+    reponse.cookies.set(COOKIE_ACTIVITE, "1", {
+      maxAge: 300,
+      httpOnly: true,
+      sameSite: "lax",
+      secure: requete.nextUrl.protocol === "https:",
+      path: "/",
+    });
+  }
+
   return reponse;
 }
+
+const COOKIE_ACTIVITE = "loyo_activite";
