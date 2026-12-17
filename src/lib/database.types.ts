@@ -13,6 +13,12 @@ export type Database = {
   __InternalSupabase: { PostgrestVersion: "17.1" };
   public: {
     Tables: {
+      abonnements: {
+        Row: { user_id: string; plan: string; etat: string; essai_fin: string | null; fin_periode: string | null; motif_suspension: string | null; cree_le: string; maj_le: string };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       baux: {
         Row: { devise: string; garantie_montant: number | null; garantie_recue_le: string | null; garantie_retenue: number | null; garantie_motif_retenue: string | null; garantie_restituee_le: string | null; bien_id: string; cree_le: string; debut: string; fin: string | null; id: string; jour_echeance: number; locataire_id: string; loyer_mensuel: number; user_id: string };
         Insert: { devise?: string; garantie_montant?: number | null; garantie_recue_le?: string | null; garantie_retenue?: number | null; garantie_motif_retenue?: string | null; garantie_restituee_le?: string | null; bien_id: string; cree_le?: string; debut: string; fin?: string | null; id?: string; jour_echeance?: number; locataire_id: string; loyer_mensuel: number; user_id?: string };
@@ -29,6 +35,12 @@ export type Database = {
         Relationships: [
           { foreignKeyName: "biens_proprietaire_id_user_id_fkey"; columns: ["proprietaire_id", "user_id"]; isOneToOne: false; referencedRelation: "proprietaires"; referencedColumns: ["id", "user_id"] },
         ];
+      };
+      sessions_saspay: {
+        Row: { id: string; user_id: string; ouverte_par: string | null; montant: number; devise: string; jours: number; statut: string; transaction_id: string | null; reference: string | null; cree_le: string; payee_le: string | null };
+        Insert: never;
+        Update: never;
+        Relationships: [];
       };
       depenses: {
         Row: { bien_id: string; categorie: string; cree_le: string; devise: string; faite_le: string; id: string; libelle: string | null; montant: number; user_id: string };
@@ -103,6 +115,9 @@ export type Database = {
       };
     };
     Functions: {
+      saspay_enregistrer_session: { Args: { p_session: string; p_montant: number; p_devise: string }; Returns: undefined };
+      saspay_sessions_en_attente: { Args: { p_corps: string; p_horodatage: string; p_signature: string }; Returns: string[] };
+      saspay_traiter: { Args: { p_corps: string; p_horodatage: string; p_signature: string; p_session?: string }; Returns: string };
       generer_echeances: { Args: { p_mois: string }; Returns: number };
       agence_courante: { Args: never; Returns: string };
       est_gerant: { Args: never; Returns: boolean };

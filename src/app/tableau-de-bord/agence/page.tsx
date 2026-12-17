@@ -4,6 +4,7 @@ import { Carte, EnTetePage, LienBouton } from "@/components/ui";
 import { exigerUtilisateur, lireProfil } from "@/lib/auth";
 import { planDe, site } from "@/config/site";
 import { formaterPrix } from "@/lib/format";
+import { saspayActif } from "@/lib/saspay";
 
 export const metadata: Metadata = { title: "Mon agence" };
 
@@ -57,18 +58,18 @@ export default async function PageAgence() {
           <>
             <p className="mt-4 text-sm">
               Passe au plan {site.plans.pro.nom} : {site.plans.pro.limiteBiens} biens, {formaterPrix(site.plans.pro.prix)}{" "}
-              par mois, payé en M-Pesa, Orange Money, Airtel Money ou par carte. Ton plan est activé dans la journée.
+              par mois, payé en Mobile Money ou par carte. {saspayActif() ? "Ton plan s'active dès que le paiement est confirmé." : "Ton plan est activé dans la journée."}
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <LienBouton href={lienPaiement(user.email ?? "", nomAgence)}>Passer au plan {site.plans.pro.nom}</LienBouton>
+              <LienBouton href={saspayActif() ? "/tableau-de-bord/abonnement" : lienPaiement(user.email ?? "", nomAgence)}>Passer au plan {site.plans.pro.nom}</LienBouton>
               <LienBouton href="/tarifs" variante="secondaire">
                 Voir les tarifs
               </LienBouton>
             </div>
           </>
         ) : (
-          <LienBouton href="/tarifs" variante="secondaire" className="mt-4">
-            Voir les tarifs
+          <LienBouton href={saspayActif() ? "/tableau-de-bord/abonnement" : "/tarifs"} variante="secondaire" className="mt-4">
+            {saspayActif() ? "Gérer l'abonnement" : "Voir les tarifs"}
           </LienBouton>
         )}
       </Carte>
