@@ -20,5 +20,5 @@ export async function proxy(requete: NextRequest) {
 
 export const config = {
   // /rapport/[jeton] et le reste du site public ne passent pas par le proxy.
-  matcher: ["/", "/tableau-de-bord/:path*", "/connexion", "/inscription", "/rejoindre/:path*"],
+  matcher: ["/", "/tableau-de-bord/:path*", "/admin/:path*", "/connexion", "/inscription", "/rejoindre/:path*"],
 };

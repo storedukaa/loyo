@@ -17,9 +17,11 @@ export const exigerUtilisateur = cache(async () => {
  */
 export const lireProfil = cache(async () => {
   const { supabase, user } = await exigerUtilisateur();
-  const [{ data: agence }, { data: gerant }] = await Promise.all([
+  const [{ data: agence }, { data: gerant }, { data: planCourant }] = await Promise.all([
     supabase.rpc("agence_courante"),
     supabase.rpc("est_gerant"),
+    // Plan effectif : un plan Agence expiré ou suspendu redevient Découverte.
+    supabase.rpc("plan_courant"),
   ]);
   const agenceId = agence ?? user.id;
   const { data } = await supabase
@@ -32,7 +34,7 @@ export const lireProfil = cache(async () => {
     titulaire: agenceId === user.id,
     gerant: gerant !== false,
     nomAgence: data?.nom_agence ?? "Mon agence",
-    plan: data?.plan ?? "gratuit",
+    plan: planCourant ?? data?.plan ?? "gratuit",
     telephone: data?.telephone ?? null,
     adresse: data?.adresse ?? null,
     ville: data?.ville ?? "Kinshasa",
