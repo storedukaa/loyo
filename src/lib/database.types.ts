@@ -13,12 +13,6 @@ export type Database = {
   __InternalSupabase: { PostgrestVersion: "17.1" };
   public: {
     Tables: {
-      abonnements: {
-        Row: { user_id: string; plan: string; etat: string; essai_fin: string | null; fin_periode: string | null; motif_suspension: string | null; cree_le: string; maj_le: string };
-        Insert: never;
-        Update: never;
-        Relationships: [];
-      };
       baux: {
         Row: { devise: string; garantie_montant: number | null; garantie_recue_le: string | null; garantie_retenue: number | null; garantie_motif_retenue: string | null; garantie_restituee_le: string | null; bien_id: string; cree_le: string; debut: string; fin: string | null; id: string; jour_echeance: number; locataire_id: string; loyer_mensuel: number; user_id: string };
         Insert: { devise?: string; garantie_montant?: number | null; garantie_recue_le?: string | null; garantie_retenue?: number | null; garantie_motif_retenue?: string | null; garantie_restituee_le?: string | null; bien_id: string; cree_le?: string; debut: string; fin?: string | null; id?: string; jour_echeance?: number; locataire_id: string; loyer_mensuel: number; user_id?: string };
